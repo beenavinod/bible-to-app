@@ -3,10 +3,6 @@ import Foundation
 protocol AppPersistence {
     func completedRecordIDs() -> Set<UUID>
     func setCompletedRecordIDs(_ ids: Set<UUID>)
-    func selectedTheme() -> AppTheme
-    func setSelectedTheme(_ theme: AppTheme)
-    func selectedBackground() -> AppBackground
-    func setSelectedBackground(_ background: AppBackground)
     func selectedHomeWallpaper() -> HomeWallpaper
     func setSelectedHomeWallpaper(_ wallpaper: HomeWallpaper)
     func widgetsEnabled() -> Bool

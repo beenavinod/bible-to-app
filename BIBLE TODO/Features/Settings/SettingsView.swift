@@ -12,13 +12,15 @@ struct SettingsView: View {
 
     var body: some View {
         ZStack {
-            AppBackgroundView(background: appState.background)
+            AppBackgroundView()
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     Text("Customize Bible Life")
-                        .font(.subheadline)
-                        .foregroundStyle(appState.palette.secondaryText)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(AppDesignTokens.sub)
+                        .tracking(1.7)
+                        .textCase(.uppercase)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
                     if !subscription.isPremium {
@@ -41,59 +43,63 @@ struct SettingsView: View {
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(item: $widgetSetupGuide) { widget in
-            WidgetSetupGuideView(widget: widget, palette: appState.palette) {
+            WidgetSetupGuideView(widget: widget) {
                 widgetSetupGuide = nil
             }
         }
     }
 
     private var goPremiumCard: some View {
-        CardContainer(palette: appState.palette) {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Go Premium")
-                    .font(.headline)
-                    .foregroundStyle(appState.palette.primaryText)
-                Text("Unlock today’s task, Journey streaks, achievements, and gradient themes.")
-                    .font(.subheadline)
-                    .foregroundStyle(appState.palette.secondaryText)
-                Button {
-                    subscription.presentPaywall()
-                } label: {
-                    Text("See plans")
-                        .font(.headline)
-                        .foregroundStyle(Color.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(
-                                    LinearGradient(
-                                        colors: [appState.palette.headerAccent, appState.palette.accent],
-                                        startPoint: .leading,
-                                        endPoint: .trailing
-                                    )
-                                )
-                        )
-                        .buttonLabelHitRoundRect(cornerRadius: 14)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 13) {
+                Image(systemName: "sparkles")
+                    .font(.system(size: 24, weight: .medium))
+                    .foregroundStyle(.white)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Go deeper with Premium")
+                        .font(AppDesignTokens.display(size: 17))
+                        .foregroundStyle(.white)
+                    Text("Unlock the full journey")
+                        .font(.system(size: 12.5))
+                        .foregroundStyle(Color.white.opacity(0.92))
                 }
-                .buttonStyle(.plain)
+
+                Spacer(minLength: 0)
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(.white)
             }
+            .padding(18)
+            .background(
+                LinearGradient(
+                    colors: [AppDesignTokens.motifStart, AppDesignTokens.motifMid, AppDesignTokens.motifEnd],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .shadow(color: AppDesignTokens.accentDeep.opacity(0.3), radius: 12, x: 0, y: 6)
+        }
+        .onTapGesture {
+            subscription.presentPaywall()
         }
     }
 
     private var widgetCard: some View {
-        CardContainer(palette: appState.palette) {
+        CardContainer {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Widgets")
-                    .font(.headline)
-                    .foregroundStyle(appState.palette.primaryText)
+                    .font(AppDesignTokens.display(size: 20))
+                    .foregroundStyle(AppDesignTokens.ink)
 
                 ForEach(viewModel.widgets) { widget in
                     widgetRow(widget)
 
                     if widget.id != viewModel.widgets.last?.id {
                         Divider()
-                            .overlay(appState.palette.border.opacity(0.5))
+                            .overlay(AppDesignTokens.hairline)
                     }
                 }
             }
@@ -111,19 +117,15 @@ struct SettingsView: View {
                     widgetSetupGuide = widget
                 }
             } label: {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(appState.palette.accent.opacity(isLocked ? 0.15 : 0.18))
-                    .frame(width: 40, height: 40)
+                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    .fill(AppDesignTokens.accentSoft)
+                    .frame(width: 36, height: 36)
                     .overlay {
                         Image(systemName: widget.symbolName)
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(
-                                isLocked
-                                    ? appState.palette.secondaryText
-                                    : appState.palette.accent
-                            )
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(AppDesignTokens.accentDeep)
                     }
-                    .buttonLabelHitRoundRect(cornerRadius: 10)
+                    .buttonLabelHitRoundRect(cornerRadius: 11)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(isLocked ? "\(widget.name), premium" : "How to add \(widget.name)")
@@ -135,11 +137,11 @@ struct SettingsView: View {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(widget.name)
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(appState.palette.primaryText)
+                                .font(.system(size: 16))
+                                .foregroundStyle(AppDesignTokens.ink)
                             Text(widget.description)
                                 .font(.caption)
-                                .foregroundStyle(appState.palette.secondaryText)
+                                .foregroundStyle(AppDesignTokens.sub)
                         }
 
                         Spacer(minLength: 0)
@@ -150,12 +152,12 @@ struct SettingsView: View {
                             Text("Premium")
                                 .font(.caption.weight(.semibold))
                         }
-                        .foregroundStyle(appState.palette.accentSecondary)
+                        .foregroundStyle(AppDesignTokens.accentDeep)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(
                             Capsule()
-                                .fill(appState.palette.accentSecondary.opacity(0.12))
+                                .fill(AppDesignTokens.accentSoft)
                         )
                     }
                     .padding(.vertical, 4)
@@ -165,11 +167,11 @@ struct SettingsView: View {
             } else {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(widget.name)
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(appState.palette.primaryText)
+                        .font(.system(size: 16))
+                        .foregroundStyle(AppDesignTokens.ink)
                     Text(widget.description)
                         .font(.caption)
-                        .foregroundStyle(appState.palette.secondaryText)
+                        .foregroundStyle(AppDesignTokens.sub)
                 }
                 Spacer(minLength: 0)
             }
@@ -177,27 +179,26 @@ struct SettingsView: View {
     }
 
     #if DEBUG
-    /// Always available in Debug builds so you can open the paywall with ⌘R → Settings (even when `isPremium` is true from StoreKit testing).
     private var debugPaywallCard: some View {
-        CardContainer(palette: appState.palette) {
+        CardContainer {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Debug")
-                    .font(.headline)
-                    .foregroundStyle(appState.palette.primaryText)
+                    .font(AppDesignTokens.display(size: 20))
+                    .foregroundStyle(AppDesignTokens.ink)
                 Text("Run the app with ⌘R (not SwiftUI previews), then tap below to present the premium sheet. Uses RevenueCat when API keys are set.")
                     .font(.caption)
-                    .foregroundStyle(appState.palette.secondaryText)
+                    .foregroundStyle(AppDesignTokens.sub)
                 Button {
                     subscription.presentPaywall()
                 } label: {
                     Text("Open premium paywall")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(appState.palette.accent)
+                        .foregroundStyle(AppDesignTokens.accentDeep)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .background(
                             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .strokeBorder(appState.palette.border.opacity(0.85), lineWidth: 1.2)
+                                .strokeBorder(AppDesignTokens.hairline, lineWidth: 1.2)
                         )
                         .buttonLabelHitRoundRect(cornerRadius: 12)
                 }
@@ -208,18 +209,18 @@ struct SettingsView: View {
     #endif
 
     private var accountCard: some View {
-        CardContainer(palette: appState.palette) {
+        CardContainer {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Account")
-                    .font(.headline)
-                    .foregroundStyle(appState.palette.primaryText)
+                    .font(AppDesignTokens.display(size: 20))
+                    .foregroundStyle(AppDesignTokens.ink)
 
                 if appState.isSupabaseSessionActive {
                     Button {
                         Task { await viewModel.signOut() }
                     } label: {
                         Label("Sign out", systemImage: "rectangle.portrait.and.arrow.right")
-                            .foregroundStyle(appState.palette.primaryText)
+                            .foregroundStyle(AppDesignTokens.ink)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.vertical, 12)
                             .buttonLabelHitRect()
@@ -228,11 +229,11 @@ struct SettingsView: View {
                 } else if appState.isSupabaseConfigured {
                     Text("Sign in from the welcome screen to sync your progress.")
                         .font(.subheadline)
-                        .foregroundStyle(appState.palette.secondaryText)
+                        .foregroundStyle(AppDesignTokens.sub)
                 } else {
                     Text("Configure Config/Secrets.xcconfig with your Supabase URL and anon key, then rebuild.")
                         .font(.subheadline)
-                        .foregroundStyle(appState.palette.secondaryText)
+                        .foregroundStyle(AppDesignTokens.sub)
                 }
             }
         }

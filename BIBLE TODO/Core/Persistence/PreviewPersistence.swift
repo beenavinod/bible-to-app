@@ -3,8 +3,6 @@ import Foundation
 /// Stable in-memory persistence for SwiftUI previews (avoids `UserDefaults` side effects and duplicate `AppState` issues).
 final class PreviewPersistence: AppPersistence {
     private var completedIDs: Set<UUID> = []
-    private var theme: AppTheme = .oliveMist
-    private var background: AppBackground = .plain
     private var homeWallpaper: HomeWallpaper = .defaultWallpaper
     private var widgets: Bool = true
     private var onboardingDone: Bool = false
@@ -12,10 +10,6 @@ final class PreviewPersistence: AppPersistence {
 
     func completedRecordIDs() -> Set<UUID> { completedIDs }
     func setCompletedRecordIDs(_ ids: Set<UUID>) { completedIDs = ids }
-    func selectedTheme() -> AppTheme { theme }
-    func setSelectedTheme(_ theme: AppTheme) { self.theme = theme }
-    func selectedBackground() -> AppBackground { background }
-    func setSelectedBackground(_ background: AppBackground) { self.background = background }
     func selectedHomeWallpaper() -> HomeWallpaper { homeWallpaper }
     func setSelectedHomeWallpaper(_ wallpaper: HomeWallpaper) { homeWallpaper = wallpaper }
     func widgetsEnabled() -> Bool { widgets }

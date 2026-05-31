@@ -102,7 +102,6 @@ struct OnboardingFlowView: View {
         .fullScreenCover(isPresented: $showBadgeUnlocked) {
             BadgeUnlockedSheet(
                 achievement: firstStepBadge,
-                palette: appState.palette,
                 onContinue: {
                     showBadgeUnlocked = false
                     withAnimation(.spring(response: 0.45, dampingFraction: 0.88)) {
@@ -245,7 +244,7 @@ struct OnboardingFlowView: View {
                         OnboardingQuoteCard(
                             quote: "\"Do not merely listen to the word… and so deceive yourselves. Do what it says.\"",
                             reference: "James 1:22",
-                            palette: appState.palette
+
                         )
                     }
                 },
@@ -476,7 +475,6 @@ struct OnboardingFlowView: View {
                             "Apply it in your day",
                             "Build your streak"
                         ],
-                        palette: appState.palette,
                         symbols: ["book.closed", "sparkles", "target", "flame"]
                     )
                 },
@@ -619,7 +617,7 @@ struct OnboardingFlowView: View {
                                 "Streak system for consistency",
                                 "Real-life transformation"
                             ],
-                            palette: appState.palette
+
                         )
                     }
                 },
@@ -635,7 +633,7 @@ struct OnboardingFlowView: View {
                 title: "Your first step is ready.",
                 subtitle: nil,
                 card: {
-                    OnboardingIconMoment(symbol: "target", palette: appState.palette)
+                    OnboardingIconMoment(symbol: "target")
                 },
                 footer: nil,
                 buttonTitle: "Start My First Task",
@@ -674,7 +672,7 @@ struct OnboardingFlowView: View {
                     OnboardingQuoteCard(
                         quote: "Even Apostle Paul struggled with doing what's right.",
                         reference: nil,
-                        palette: appState.palette
+
                     )
                 }
             },
@@ -737,7 +735,7 @@ struct OnboardingFlowView: View {
             introCard: introCard,
             options: options,
             selectedOption: selections[selectionKey],
-            palette: appState.palette
+
         ) { option in
             select(option, key: selectionKey, completesFlow: completesFlow)
         }
@@ -756,7 +754,6 @@ struct OnboardingFlowView: View {
             subtitle: subtitle,
             options: options,
             selectedOptions: multiSelections[selectionKey] ?? [],
-            palette: appState.palette,
             onToggle: { option in
                 var set = multiSelections[selectionKey] ?? []
                 if set.contains(option) {
@@ -784,7 +781,6 @@ struct OnboardingFlowView: View {
             titleFont: nil,
             topScrollSpacer: nil,
             centerTitle: false,
-            palette: appState.palette,
             card: {
                 AnyView(
                     OnboardingTaskPreviewCard(
@@ -792,7 +788,7 @@ struct OnboardingFlowView: View {
                         reference: FirstOnboardingTask.verseReference,
                         bulletTitle: "Task:",
                         bullets: [FirstOnboardingTask.taskDescription],
-                        palette: appState.palette
+
                     )
                 )
             },
@@ -858,7 +854,6 @@ struct OnboardingFlowView: View {
             titleFont: titleFont,
             topScrollSpacer: topScrollSpacer,
             centerTitle: centerTitle,
-            palette: appState.palette,
             card: { AnyView(card()) },
             onContinue: advance
         )
@@ -867,7 +862,6 @@ struct OnboardingFlowView: View {
     private func nameScreen(stepKey: Int) -> some View {
         OnboardingNameScreen(
             stepKey: stepKey,
-            palette: appState.palette,
             name: $draftName,
             onContinue: advance
         )
@@ -876,7 +870,6 @@ struct OnboardingFlowView: View {
     private func loadingScreen(stepKey: Int) -> some View {
         OnboardingLoadingScreen(
             stepKey: stepKey,
-            palette: appState.palette,
             items: [
                 "Understanding your spiritual goals",
                 "Aligning your journey with God's Word",
@@ -891,7 +884,6 @@ struct OnboardingFlowView: View {
     private func celebrationScreen(stepKey: Int) -> some View {
         OnboardingCelebrationScreen(
             stepKey: stepKey,
-            palette: appState.palette,
             onContinue: advance
         )
     }
@@ -899,7 +891,6 @@ struct OnboardingFlowView: View {
     private func splashScreen(stepKey: Int) -> some View {
         OnboardingSplashScreen(
             stepKey: stepKey,
-            palette: appState.palette,
             onFinished: advance
         )
     }
@@ -907,7 +898,6 @@ struct OnboardingFlowView: View {
     private func authScreen(stepKey: Int) -> some View {
         OnboardingAuthScreen(
             stepKey: stepKey,
-            palette: appState.palette,
             onContinue: advance
         )
     }
@@ -939,7 +929,6 @@ private struct OnboardingChoiceScreen: View {
     let introCard: (() -> AnyView)?
     let options: [String]
     let selectedOption: String?
-    let palette: AppThemePalette
     let onSelect: (String) -> Void
 
     @State private var showHeader = false
@@ -981,7 +970,6 @@ private struct OnboardingChoiceScreen: View {
                         OnboardingOptionButton(
                             title: option,
                             isSelected: selectedOption == option,
-                            palette: palette,
                             action: { onSelect(option) }
                         )
                         .opacity(visibleOptions > index ? 1 : 0)
@@ -1017,7 +1005,6 @@ private struct OnboardingMultiSelectScreen: View {
     let subtitle: String?
     let options: [String]
     let selectedOptions: Set<String>
-    let palette: AppThemePalette
     let onToggle: (String) -> Void
     let onContinue: () -> Void
 
@@ -1054,7 +1041,6 @@ private struct OnboardingMultiSelectScreen: View {
                         OnboardingOptionButton(
                             title: option,
                             isSelected: selectedOptions.contains(option),
-                            palette: palette,
                             action: { onToggle(option) }
                         )
                         .opacity(visibleOptions > index ? 1 : 0)
@@ -1065,7 +1051,6 @@ private struct OnboardingMultiSelectScreen: View {
                 OnboardingPrimaryButton(
                     title: "Continue",
                     systemImage: nil,
-                    palette: palette,
                     action: onContinue
                 )
                 .opacity(showHeader ? 1 : 0)
@@ -1109,7 +1094,6 @@ private struct OnboardingMessageScreen: View {
     let topScrollSpacer: CGFloat?
     /// When `true`, title/subtitle/eyebrow are centered instead of leading-aligned.
     let centerTitle: Bool
-    let palette: AppThemePalette
     let card: () -> AnyView
     let onContinue: () -> Void
 
@@ -1124,7 +1108,7 @@ private struct OnboardingMessageScreen: View {
                     Spacer(minLength: resolvedTopSpacer)
 
                     if let topIcon {
-                        OnboardingIconMoment(symbol: topIcon, palette: palette)
+                        OnboardingIconMoment(symbol: topIcon)
                             .frame(maxWidth: .infinity)
                             .opacity(revealCount > 0 ? 1 : 0)
                             .scaleEffect(revealCount > 0 ? 1 : 0.82)
@@ -1182,7 +1166,6 @@ private struct OnboardingMessageScreen: View {
                 OnboardingPrimaryButton(
                     title: buttonTitle,
                     systemImage: buttonIcon,
-                    palette: palette,
                     action: onContinue
                 )
                 .padding(.horizontal, 26)
@@ -1211,7 +1194,6 @@ private struct OnboardingMessageScreen: View {
 
 private struct OnboardingNameScreen: View {
     let stepKey: Int
-    let palette: AppThemePalette
     @Binding var name: String
     let onContinue: () -> Void
 
@@ -1268,7 +1250,6 @@ private struct OnboardingNameScreen: View {
             OnboardingPrimaryButton(
                 title: "Continue",
                 systemImage: nil,
-                palette: palette,
                 isDisabled: trimmedName.isEmpty,
                 action: onContinue
             )
@@ -1293,7 +1274,6 @@ private struct OnboardingNameScreen: View {
 
 private struct OnboardingLoadingScreen: View {
     let stepKey: Int
-    let palette: AppThemePalette
     let items: [String]
     let onFinished: () -> Void
 
@@ -1387,7 +1367,6 @@ private struct OnboardingLoadingScreen: View {
 
 private struct OnboardingCelebrationScreen: View {
     let stepKey: Int
-    let palette: AppThemePalette
     let onContinue: () -> Void
 
     @State private var revealCount = 0
@@ -1456,7 +1435,6 @@ private struct OnboardingCelebrationScreen: View {
             OnboardingPrimaryButton(
                 title: "Continue",
                 systemImage: nil,
-                palette: palette,
                 action: onContinue
             )
             .padding(.bottom, 40)
@@ -1482,7 +1460,6 @@ private struct OnboardingCelebrationScreen: View {
 
 private struct OnboardingSplashScreen: View {
     let stepKey: Int
-    let palette: AppThemePalette
     let onFinished: () -> Void
 
     @State private var showContent = false
@@ -1546,7 +1523,6 @@ private struct OnboardingSplashScreen: View {
                 OnboardingPrimaryButton(
                     title: "Begin",
                     systemImage: "arrow.right",
-                    palette: palette,
                     action: onFinished
                 )
 
@@ -1576,7 +1552,6 @@ private struct OnboardingAuthScreen: View {
     @EnvironmentObject private var appState: AppState
 
     let stepKey: Int
-    let palette: AppThemePalette
     let onContinue: () -> Void
 
     @State private var showContent = false
@@ -1614,13 +1589,12 @@ private struct OnboardingAuthScreen: View {
                     OnboardingPrimaryButton(
                         title: "Continue",
                         systemImage: nil,
-                        palette: palette,
                         action: onContinue
                     )
                     .opacity(showContent ? 1 : 0)
                     .padding(.top, 8)
                 } else {
-                    EmailPasswordAuthForm(appState: appState, palette: palette, onSuccess: onContinue, signUpOnly: true)
+                    EmailPasswordAuthForm(appState: appState, onSuccess: onContinue, signUpOnly: true)
                         .opacity(showContent ? 1 : 0)
                 }
 
@@ -1664,14 +1638,13 @@ private struct OnboardingTaskPreviewCard: View {
     let reference: String
     let bulletTitle: String
     let bullets: [String]
-    let palette: AppThemePalette
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             OnboardingQuoteCard(
                 quote: verse,
                 reference: reference,
-                palette: palette
+
             )
 
             VStack(alignment: .leading, spacing: 10) {
@@ -1707,7 +1680,6 @@ private struct OnboardingTaskPreviewCard: View {
 private struct OnboardingQuoteCard: View {
     let quote: String
     let reference: String?
-    let palette: AppThemePalette
 
     var body: some View {
         VStack(spacing: 12) {
@@ -1738,7 +1710,6 @@ private struct OnboardingQuoteCard: View {
 private struct OnboardingInfoListCard: View {
     let title: String?
     let items: [String]
-    let palette: AppThemePalette
     var symbols: [String] = []
 
     var body: some View {
@@ -1812,7 +1783,6 @@ private struct OnboardingIconTile: View {
 
 private struct OnboardingIconMoment: View {
     let symbol: String
-    let palette: AppThemePalette
     var size: CGFloat = 68
     var glyphSize: CGFloat = 34
 
@@ -1840,7 +1810,6 @@ private struct OnboardingIconMoment: View {
 private struct OnboardingOptionButton: View {
     let title: String
     let isSelected: Bool
-    let palette: AppThemePalette
     let action: () -> Void
 
     var body: some View {
@@ -1894,7 +1863,6 @@ private struct OnboardingOptionButton: View {
 private struct OnboardingPrimaryButton: View {
     let title: String
     let systemImage: String?
-    let palette: AppThemePalette
     var isDisabled = false
     let action: () -> Void
 

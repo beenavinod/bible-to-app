@@ -9,23 +9,30 @@ struct HomeDayVerseSection: View {
     var fontScale: CGFloat = 1
 
     var body: some View {
-        let verseSize = 22 * fontScale
-        let refSize = 17 * fontScale
+        let verseSize = 29 * fontScale
+        let refSize = 15 * fontScale
 
         VStack(spacing: 14 * fontScale) {
+            Image(systemName: "quote.opening")
+                .font(.system(size: 22 * fontScale, weight: .medium))
+                .foregroundStyle(AppDesignTokens.accentDeep)
+                .shadow(color: fg.legibilityShadow, radius: 0, x: 0, y: 1)
+
             Text("\"\(record.verse.text)\"")
-                .font(.system(size: verseSize, weight: .regular, design: .serif))
+                .font(AppDesignTokens.display(size: verseSize))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(fg.primary)
-                .lineSpacing(6 * fontScale)
+                .lineSpacing(4 * fontScale)
+                .tracking(-0.44)
                 .minimumScaleFactor(0.85)
                 .frame(maxWidth: .infinity)
                 .shadow(color: fg.legibilityShadow, radius: 0, x: 0, y: 1)
                 .shadow(color: fg.legibilityShadow.opacity(0.5), radius: 5 * fontScale, x: 0, y: 0)
 
             Text("— \(record.verse.reference)")
-                .font(.system(size: refSize, weight: .semibold, design: .default))
-                .foregroundStyle(fg.secondary)
+                .font(.system(size: refSize, weight: .medium))
+                .foregroundStyle(AppDesignTokens.accentDeep)
+                .tracking(0.6)
                 .shadow(color: fg.legibilityShadow, radius: 0, x: 0, y: 1)
                 .shadow(color: fg.legibilityShadow.opacity(0.45), radius: 4 * fontScale, x: 0, y: 0)
         }
@@ -41,13 +48,15 @@ private struct HomeDayTaskTitleBody: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8 * fontScale) {
             Text(record.verse.taskTitle)
-                .font(.system(size: 17 * fontScale, weight: .semibold, design: .default))
+                .font(AppDesignTokens.display(size: 21 * fontScale))
                 .foregroundStyle(fg.taskCardPrimary)
+                .tracking(-0.21)
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(record.verse.taskDescription)
-                .font(.system(size: 15 * fontScale, weight: .regular, design: .default))
+                .font(.system(size: 14 * fontScale, weight: .regular))
                 .foregroundStyle(fg.taskCardSecondary)
+                .lineSpacing(3 * fontScale)
                 .fixedSize(horizontal: false, vertical: true)
 
             if !record.verse.taskQuote.isEmpty {
@@ -139,15 +148,14 @@ struct HomeDayTaskCard<Trailing: View>: View {
     @ViewBuilder var trailing: () -> Trailing
 
     var body: some View {
-        let padH = 20 * fontScale
-        let padV = 20 * fontScale
-        let corner: CGFloat = 28 * fontScale
+        let padH = 22 * fontScale
+        let padV = 22 * fontScale
+        let corner: CGFloat = 26 * fontScale
 
-        HStack(alignment: .top, spacing: 16 * fontScale) {
+        HStack(alignment: .center, spacing: 18 * fontScale) {
             HomeDayTaskTitleBody(record: record, fg: fg, isViewingToday: isViewingToday, fontScale: fontScale)
             trailing()
         }
-        .padding(.top, 2 * fontScale)
         .padding(.horizontal, padH)
         .padding(.vertical, padV)
         .background(LiquidGlassCardBackground(fg: fg, corner: corner))
@@ -162,12 +170,11 @@ struct HomeDayTaskCardTextOnly: View {
     var isViewingToday: Bool = true
 
     var body: some View {
-        let padH = 20 * fontScale
-        let padV = 20 * fontScale
-        let corner: CGFloat = 28 * fontScale
+        let padH = 22 * fontScale
+        let padV = 22 * fontScale
+        let corner: CGFloat = 26 * fontScale
 
         HomeDayTaskTitleBody(record: record, fg: fg, isViewingToday: isViewingToday, fontScale: fontScale)
-            .padding(.top, 2 * fontScale)
             .padding(.horizontal, padH)
             .padding(.vertical, padV)
             .background(LiquidGlassCardBackground(fg: fg, corner: corner))
