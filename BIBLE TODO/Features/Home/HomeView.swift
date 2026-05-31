@@ -7,9 +7,6 @@ private struct HomeScrollMinYPreferenceKey: PreferenceKey {
     }
 }
 
-private let taskAccentGreen = Color(red: 0.16, green: 0.58, blue: 0.36)
-private let taskAccentGreenSoft = Color(red: 0.16, green: 0.58, blue: 0.36).opacity(0.18)
-
 /// Matches `topChromeRow` + inset padding for scroll `minHeight` math (see `safeAreaInset` below).
 private let homeTopChromeLayoutHeight: CGFloat = 56
 
@@ -65,7 +62,7 @@ struct HomeView: View {
                                 VStack(spacing: 0) {
                                     HomeDayVerseSection(record: record, fg: fg)
                                     homeTaskCard(record: record)
-                                        .padding(.top, 28)
+                                        .padding(.top, 98)
                                 }
                             } else {
                                 homeEmptyState
@@ -120,19 +117,17 @@ struct HomeView: View {
         .sheet(item: $sharePayload) { payload in
             ShareDrawerSheet(
                 payload: payload,
-                palette: appState.palette,
                 verseShareIncludesTask: subscription.isPremium
             )
                 .presentationDetents([.height(520), .large])
                 .presentationDragIndicator(.visible)
-                .presentationBackground(appState.palette.canvas)
+                .presentationBackground(AppDesignTokens.bgCenter)
                 .presentationBackgroundInteraction(.disabled)
         }
         .fullScreenCover(isPresented: $showBibleReader) {
             BibleReaderView(
                 onDismiss: { showBibleReader = false },
-                persistence: appState.appPersistence,
-                appPalette: appState.palette
+                persistence: appState.appPersistence
             )
         }
     }
@@ -157,8 +152,9 @@ struct HomeView: View {
             .padding(.horizontal, 20)
 
             Text(headerDateText)
-                .font(.subheadline.weight(.semibold))
+                .font(.system(size: 16.5, weight: .medium))
                 .foregroundStyle(fg.primary)
+                .tracking(0.16)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.85)
@@ -250,8 +246,8 @@ struct HomeView: View {
                         isInteractive: !record.completed,
                         primaryText: fg.primary,
                         secondaryText: fg.secondary,
-                        accent: taskAccentGreen,
-                        accentSoft: taskAccentGreenSoft,
+                        accent: AppDesignTokens.accent,
+                        accentSoft: AppDesignTokens.accentSoft,
                         onPress: viewModel.startHold,
                         onRelease: viewModel.cancelHold
                     )
@@ -262,8 +258,8 @@ struct HomeView: View {
                         isInteractive: false,
                         primaryText: fg.primary,
                         secondaryText: fg.secondary,
-                        accent: taskAccentGreen,
-                        accentSoft: taskAccentGreenSoft,
+                        accent: AppDesignTokens.accent,
+                        accentSoft: AppDesignTokens.accentSoft,
                         onPress: {},
                         onRelease: {}
                     )

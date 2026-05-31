@@ -18,6 +18,13 @@
 	</array>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Save shareable verse and streak cards to your photo library.</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Newsreader-Regular.ttf</string>
+		<string>Newsreader-Italic.ttf</string>
+		<string>Newsreader-Medium.ttf</string>
+		<string>Newsreader-MediumItalic.ttf</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

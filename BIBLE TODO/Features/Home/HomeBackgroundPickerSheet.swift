@@ -5,8 +5,6 @@ struct HomeBackgroundPickerSheet: View {
     @EnvironmentObject private var subscription: SubscriptionManager
     @Environment(\.dismiss) private var dismiss
 
-    private let sheetBackground = Color(red: 0.99, green: 0.97, blue: 0.93)
-    private let titleBrown = Color(red: 0.22, green: 0.16, blue: 0.12)
     private let columns = [
         GridItem(.flexible(), spacing: 12),
         GridItem(.flexible(), spacing: 12),
@@ -21,7 +19,7 @@ struct HomeBackgroundPickerSheet: View {
                 } label: {
                     Image(systemName: "xmark")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(titleBrown.opacity(0.75))
+                        .foregroundStyle(AppDesignTokens.ink.opacity(0.75))
                         .frame(width: 36, height: 36)
                         .background(Circle().fill(Color.white.opacity(0.65)))
                         .buttonLabelHitCircle()
@@ -35,14 +33,14 @@ struct HomeBackgroundPickerSheet: View {
             .padding(.top, 8)
 
             Text("Home background")
-                .font(.system(.title2, design: .serif, weight: .bold))
-                .foregroundStyle(titleBrown)
+                .font(AppDesignTokens.display(size: 24))
+                .foregroundStyle(AppDesignTokens.ink)
                 .padding(.top, 14)
                 .padding(.bottom, 6)
 
             Text("Choose a solid, gradient, or photo background for your home screen.")
                 .font(.footnote)
-                .foregroundStyle(titleBrown.opacity(0.72))
+                .foregroundStyle(AppDesignTokens.sub)
                 .padding(.bottom, 18)
 
             ScrollView(showsIndicators: false) {
@@ -57,7 +55,7 @@ struct HomeBackgroundPickerSheet: View {
         }
         .padding(.horizontal, 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(sheetBackground.ignoresSafeArea())
+        .background(AppDesignTokens.bgCenter.ignoresSafeArea())
     }
 
     // MARK: - Wallpaper categories
@@ -79,10 +77,10 @@ struct HomeBackgroundPickerSheet: View {
     private func pickerSection(title: String, wallpapers: [HomeWallpaper]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title)
-                .font(.caption.weight(.bold))
-                .foregroundStyle(titleBrown.opacity(0.55))
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(AppDesignTokens.sub)
                 .textCase(.uppercase)
-                .tracking(0.6)
+                .tracking(1.7)
 
             LazyVGrid(columns: columns, spacing: 14) {
                 ForEach(wallpapers, id: \.self) { wallpaper in
@@ -159,7 +157,7 @@ struct HomeBackgroundPickerSheet: View {
 
                 Text(wallpaper.displayName)
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(titleBrown.opacity(0.88))
+                    .foregroundStyle(AppDesignTokens.inkSoft)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
             }

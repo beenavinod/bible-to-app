@@ -3,7 +3,6 @@ import SwiftUI
 struct CalendarSectionView: View {
     let month: Date
     let records: [DailyRecord]
-    let palette: AppThemePalette
     let onPrevious: () -> Void
     let onNext: () -> Void
 
@@ -15,7 +14,7 @@ struct CalendarSectionView: View {
             HStack {
                 Button(action: onPrevious) {
                     Image(systemName: "chevron.left")
-                        .foregroundStyle(palette.secondaryText)
+                        .foregroundStyle(AppDesignTokens.sub)
                         .frame(width: 44, height: 44)
                         .buttonLabelHitRect()
                 }
@@ -24,14 +23,14 @@ struct CalendarSectionView: View {
                 Spacer()
 
                 Text(monthLabel)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(palette.primaryText)
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(AppDesignTokens.ink)
 
                 Spacer()
 
                 Button(action: onNext) {
                     Image(systemName: "chevron.right")
-                        .foregroundStyle(palette.secondaryText)
+                        .foregroundStyle(AppDesignTokens.subFaint)
                         .frame(width: 44, height: 44)
                         .buttonLabelHitRect()
                 }
@@ -42,7 +41,7 @@ struct CalendarSectionView: View {
                 ForEach(weekdaySymbols, id: \.self) { symbol in
                     Text(symbol)
                         .font(.caption)
-                        .foregroundStyle(palette.secondaryText)
+                        .foregroundStyle(AppDesignTokens.subFaint)
                 }
 
                 ForEach(days, id: \.self) { date in
@@ -88,14 +87,14 @@ struct CalendarSectionView: View {
 
     private func calendarCell(text: String, isCompleted: Bool) -> some View {
         Text(text)
-            .font(.subheadline.weight(.medium))
-            .foregroundStyle(isCompleted ? .white : palette.primaryText)
+            .font(.system(size: 12.5, weight: isCompleted ? .semibold : .regular))
+            .foregroundStyle(isCompleted ? .white : AppDesignTokens.inkSoft)
             .frame(maxWidth: .infinity)
-            .frame(height: 34)
+            .frame(height: 30)
             .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(isCompleted ? palette.accent.opacity(0.9) : .clear)
+                Circle()
+                    .fill(isCompleted ? AppDesignTokens.accent : .clear)
             )
-            .buttonLabelHitRoundRect(cornerRadius: 10)
+            .buttonLabelHitRoundRect(cornerRadius: 15)
     }
 }
