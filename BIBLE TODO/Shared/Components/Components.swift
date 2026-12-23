@@ -1,22 +1,17 @@
 import SwiftUI
 
+/// Dawn radial gradient background used by Journey, Settings, and other non-Home screens.
 struct AppBackgroundView: View {
-    let background: AppBackground
-
     var body: some View {
-        LinearGradient(
-            colors: background.gradientColors,
-            startPoint: .top,
-            endPoint: .bottom
-        )
-        .ignoresSafeArea()
-        .overlay(alignment: .topTrailing) {
-            Circle()
-                .fill(background.gradientColors.last?.opacity(0.35) ?? .clear)
-                .frame(width: 240, height: 240)
-                .blur(radius: 30)
-                .offset(x: 80, y: -40)
+        GeometryReader { geo in
+            RadialGradient(
+                colors: [AppDesignTokens.bgCenter, AppDesignTokens.bgMid, AppDesignTokens.bgEdge],
+                center: UnitPoint(x: 0.5, y: -0.1),
+                startRadius: 0,
+                endRadius: geo.size.height * 0.9
+            )
         }
+        .ignoresSafeArea()
     }
 }
 
@@ -45,7 +40,6 @@ struct HomeWallpaperBackgroundView: View {
 }
 
 /// Circular press-and-hold control for the Home task card.
-/// Uses a frosted glass disc with a progress ring, matching the liquid glass card style.
 struct HomePressHoldCircleView: View {
     let progress: Double
     let isCompleted: Bool
@@ -58,7 +52,7 @@ struct HomePressHoldCircleView: View {
     let onPress: () -> Void
     let onRelease: () -> Void
 
-    private let diameter: CGFloat = 100
+    private let diameter: CGFloat = 88
     private let ringWidth: CGFloat = 3.5
 
     private var inProgress: Bool {
@@ -82,10 +76,7 @@ struct HomePressHoldCircleView: View {
                     Circle()
                         .fill(
                             LinearGradient(
-                                colors: [
-                                    Color(red: 0.48, green: 0.72, blue: 0.54),
-                                    Color(red: 0.40, green: 0.62, blue: 0.48),
-                                ],
+                                colors: [AppDesignTokens.accent, AppDesignTokens.accentDeep],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             )
@@ -102,7 +93,7 @@ struct HomePressHoldCircleView: View {
                                     lineWidth: 1
                                 )
                         )
-                        .shadow(color: Color(red: 0.40, green: 0.62, blue: 0.48).opacity(0.35), radius: 12, x: 0, y: 4)
+                        .shadow(color: AppDesignTokens.accentDeep.opacity(0.35), radius: 12, x: 0, y: 4)
 
                     Image(systemName: "checkmark")
                         .font(.system(size: 30, weight: .bold))
@@ -168,27 +159,27 @@ struct HomePressHoldCircleView: View {
     }
 }
 
+/// Project Ray card — white with soft elevation, 26pt radius.
 struct CardContainer<Content: View>: View {
-    let palette: AppThemePalette
     @ViewBuilder let content: Content
 
     var body: some View {
         content
             .padding(20)
-            .background(palette.card)
+            .background(AppDesignTokens.cardBg)
             .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 26, style: .continuous)
-                    .stroke(palette.border.opacity(0.55), lineWidth: 1)
+                    .stroke(AppDesignTokens.cardBorder, lineWidth: 1)
             )
-            .shadow(color: palette.shadow, radius: 16, x: 0, y: 10)
+            .shadow(color: AppDesignTokens.cardShadow1, radius: 2, x: 0, y: 1)
+            .shadow(color: AppDesignTokens.cardShadow2, radius: 18, x: 0, y: 14)
     }
 }
 
 struct TopBar: View {
     let title: String
     let subtitle: String?
-    let palette: AppThemePalette
     var showsBackButton = false
     var onHomeBackgroundTap: (() -> Void)? = nil
     var onShareTap: (() -> Void)? = nil
@@ -198,18 +189,18 @@ struct TopBar: View {
             if showsBackButton {
                 Image(systemName: "chevron.left")
                     .font(.headline.weight(.semibold))
-                    .foregroundStyle(palette.primaryText)
+                    .foregroundStyle(AppDesignTokens.ink)
             }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(.title3, design: .serif, weight: .regular))
-                    .foregroundStyle(palette.primaryText)
+                    .font(AppDesignTokens.display(size: 28))
+                    .foregroundStyle(AppDesignTokens.ink)
 
                 if let subtitle {
                     Text(subtitle)
                         .font(.footnote)
-                        .foregroundStyle(palette.secondaryText)
+                        .foregroundStyle(AppDesignTokens.sub)
                 }
             }
 
@@ -220,7 +211,7 @@ struct TopBar: View {
                     Button(action: onHomeBackgroundTap) {
                         Image(systemName: "photo.on.rectangle.angled")
                             .font(.headline)
-                            .foregroundStyle(palette.primaryText)
+                            .foregroundStyle(AppDesignTokens.ink)
                             .frame(width: 44, height: 44)
                             .buttonLabelHitRect()
                     }
@@ -232,7 +223,7 @@ struct TopBar: View {
                     Button(action: onShareTap) {
                         Image(systemName: "square.and.arrow.up")
                             .font(.headline)
-                            .foregroundStyle(palette.primaryText)
+                            .foregroundStyle(AppDesignTokens.ink)
                             .frame(width: 44, height: 44)
                             .buttonLabelHitRect()
                     }
@@ -248,7 +239,6 @@ struct TopBar: View {
 
 struct HoldToCompleteButton: View {
     let progress: Double
-    let palette: AppThemePalette
     let isCompleted: Bool
     let onPress: () -> Void
     let onRelease: () -> Void
@@ -260,23 +250,23 @@ struct HoldToCompleteButton: View {
 
         ZStack {
             Circle()
-                .stroke(palette.border, lineWidth: 2)
+                .stroke(AppDesignTokens.hairline, lineWidth: 2)
                 .frame(width: 94, height: 94)
 
             Circle()
                 .trim(from: 0, to: progress)
-                .stroke(palette.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                .stroke(AppDesignTokens.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .frame(width: 94, height: 94)
                 .animation(.linear(duration: 0.08), value: progress)
 
             Circle()
-                .fill(palette.card)
+                .fill(AppDesignTokens.cardBg)
                 .frame(width: 78, height: 78)
                 .overlay {
                     Text(isCompleted ? "Done" : "Hold")
                         .font(.callout.weight(.medium))
-                        .foregroundStyle(palette.secondaryText)
+                        .foregroundStyle(AppDesignTokens.sub)
                 }
                 .scaleEffect(isCompleted ? 1.04 : 1)
                 .animation(.spring(response: 0.35, dampingFraction: 0.75), value: isCompleted)
@@ -334,7 +324,6 @@ struct HoldToCompleteBar: View {
 
 struct WeekProgressView: View {
     let records: [DailyRecord?]
-    let palette: AppThemePalette
 
     private let labels = ["S", "M", "T", "W", "T", "F", "S"]
 
@@ -344,11 +333,11 @@ struct WeekProgressView: View {
                 VStack(spacing: 8) {
                     ZStack {
                         Circle()
-                            .fill((record?.completed == true ? palette.accent.opacity(0.9) : palette.card))
+                            .fill((record?.completed == true ? AppDesignTokens.accent.opacity(0.9) : AppDesignTokens.cardBg))
                             .frame(width: 36, height: 36)
                             .overlay(
                                 Circle()
-                                    .stroke(record?.completed == true ? palette.accent.opacity(0.4) : palette.border, lineWidth: 1)
+                                    .stroke(record?.completed == true ? AppDesignTokens.accent.opacity(0.4) : AppDesignTokens.hairline, lineWidth: 1)
                             )
 
                         if record?.completed == true {
@@ -360,7 +349,7 @@ struct WeekProgressView: View {
 
                     Text(labels[index])
                         .font(.caption)
-                        .foregroundStyle(palette.secondaryText)
+                        .foregroundStyle(AppDesignTokens.sub)
                 }
             }
         }
@@ -371,9 +360,7 @@ struct WeekProgressView: View {
 struct AchievementBadgeView: View {
     let achievement: Achievement
     let unlocked: Bool
-    /// When `true` and `unlocked`, shows Lock Screen selection (checkmark only).
     var isLockScreenSelected: Bool = false
-    let palette: AppThemePalette
 
     private var subtitle: String {
         switch achievement.type {
@@ -400,16 +387,16 @@ struct AchievementBadgeView: View {
 
     private var badgeIcon: some View {
         RoundedRectangle(cornerRadius: 18, style: .continuous)
-            .fill(palette.accent.opacity(0.15))
+            .fill(AppDesignTokens.accent.opacity(0.15))
             .frame(height: 68)
             .overlay {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(palette.accent.opacity(0.45), lineWidth: 1)
+                    .stroke(AppDesignTokens.accent.opacity(0.45), lineWidth: 1)
             }
             .overlay {
                 Image(systemName: achievement.symbolName)
                     .font(.system(size: 28))
-                    .foregroundStyle(palette.accent)
+                    .foregroundStyle(AppDesignTokens.accent)
                     .scaleEffect(unlocked ? 1.05 : 1.0)
                     .shadow(
                         color: unlocked ? achievement.rarity.glowColor : .clear,
@@ -420,9 +407,9 @@ struct AchievementBadgeView: View {
                 if lockScreenSelectionActive {
                     ZStack {
                         Circle()
-                            .fill(palette.headerAccent)
+                            .fill(AppDesignTokens.accentDeep)
                             .frame(width: 26, height: 26)
-                            .shadow(color: palette.shadow.opacity(0.35), radius: 2, y: 1)
+                            .shadow(color: AppDesignTokens.shadow.opacity(0.35), radius: 2, y: 1)
                         Image(systemName: "checkmark")
                             .font(.system(size: 13, weight: .heavy))
                             .foregroundStyle(.white)
@@ -435,12 +422,12 @@ struct AchievementBadgeView: View {
                 if !unlocked {
                     Image(systemName: "lock.fill")
                         .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(palette.secondaryText.opacity(0.7))
+                        .foregroundStyle(AppDesignTokens.sub.opacity(0.7))
                         .padding(3)
                         .background(
                             Circle()
-                                .fill(palette.card)
-                                .shadow(color: palette.shadow, radius: 2, y: 1)
+                                .fill(AppDesignTokens.cardBg)
+                                .shadow(color: AppDesignTokens.shadow, radius: 2, y: 1)
                         )
                         .offset(x: -4, y: -4)
                 }
@@ -451,13 +438,13 @@ struct AchievementBadgeView: View {
         VStack(spacing: 2) {
             Text(achievement.name)
                 .font(.subheadline.weight(.medium))
-                .foregroundStyle(palette.primaryText)
+                .foregroundStyle(AppDesignTokens.ink)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, minHeight: 36, alignment: .top)
             Text(subtitle)
                 .font(.caption)
-                .foregroundStyle(palette.secondaryText)
+                .foregroundStyle(AppDesignTokens.sub)
         }
         .frame(maxWidth: .infinity, alignment: .top)
     }
@@ -467,14 +454,13 @@ struct BadgeDetailSheet: View {
     let achievement: Achievement
     let unlocked: Bool
     var isLockScreenSelected: Bool = false
-    let palette: AppThemePalette
     var onSelectForLockScreen: () -> Void = {}
     var onClearLockScreenSelection: () -> Void = {}
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ZStack {
-            palette.canvas
+            AppDesignTokens.bgCenter
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
@@ -484,11 +470,11 @@ struct BadgeDetailSheet: View {
                     VStack(spacing: 0) {
                         ZStack {
                             Circle()
-                                .fill(palette.accent.opacity(0.15))
+                                .fill(AppDesignTokens.accent.opacity(0.15))
                                 .frame(width: 120, height: 120)
                                 .overlay {
                                     Circle()
-                                        .stroke(palette.accent.opacity(0.4), lineWidth: 2)
+                                        .stroke(AppDesignTokens.accent.opacity(0.4), lineWidth: 2)
                                 }
                                 .shadow(
                                     color: unlocked ? achievement.rarity.glowColor : .clear,
@@ -497,13 +483,13 @@ struct BadgeDetailSheet: View {
 
                             Image(systemName: achievement.symbolName)
                                 .font(.system(size: 48))
-                                .foregroundStyle(palette.accent)
+                                .foregroundStyle(AppDesignTokens.accent)
 
                             if unlocked && isLockScreenSelected {
                                 Image(systemName: "checkmark.circle.fill")
                                     .font(.system(size: 28))
                                     .symbolRenderingMode(.palette)
-                                    .foregroundStyle(.white, palette.headerAccent)
+                                    .foregroundStyle(.white, AppDesignTokens.accentDeep)
                                     .offset(x: 44, y: -44)
                                     .accessibilityHidden(true)
                             }
@@ -511,31 +497,31 @@ struct BadgeDetailSheet: View {
                             if !unlocked {
                                 Image(systemName: "lock.fill")
                                     .font(.system(size: 18, weight: .semibold))
-                                    .foregroundStyle(palette.secondaryText.opacity(0.7))
+                                    .foregroundStyle(AppDesignTokens.sub.opacity(0.7))
                                     .padding(5)
                                     .background(
                                         Circle()
-                                            .fill(palette.card)
-                                            .shadow(color: palette.shadow, radius: 2, y: 1)
+                                            .fill(AppDesignTokens.cardBg)
+                                            .shadow(color: AppDesignTokens.shadow, radius: 2, y: 1)
                                     )
                                     .offset(x: 38, y: 38)
                             }
                         }
 
                         Text(achievement.name)
-                            .font(.system(.title2, design: .serif, weight: .semibold))
-                            .foregroundStyle(palette.primaryText)
+                            .font(AppDesignTokens.display(size: 24))
+                            .foregroundStyle(AppDesignTokens.ink)
                             .padding(.top, 20)
 
                         Text(achievement.badgeDescription)
                             .font(.body)
-                            .foregroundStyle(palette.secondaryText)
+                            .foregroundStyle(AppDesignTokens.sub)
                             .multilineTextAlignment(.center)
                             .padding(.top, 6)
                             .padding(.horizontal, 32)
 
                         Divider()
-                            .overlay(palette.border.opacity(0.7))
+                            .overlay(AppDesignTokens.hairline)
                             .padding(.vertical, 24)
                             .padding(.horizontal, 40)
 
@@ -556,16 +542,16 @@ struct BadgeDetailSheet: View {
                         if unlocked {
                             HStack(spacing: 6) {
                                 Image(systemName: "checkmark.seal.fill")
-                                    .foregroundStyle(palette.accent)
+                                    .foregroundStyle(AppDesignTokens.accent)
                                 Text("You earned this badge!")
                                     .font(.subheadline.weight(.medium))
-                                    .foregroundStyle(palette.accent)
+                                    .foregroundStyle(AppDesignTokens.accent)
                             }
                             .padding(.top, 24)
                         } else {
                             Text("Keep going to unlock this badge")
                                 .font(.subheadline)
-                                .foregroundStyle(palette.secondaryText)
+                                .foregroundStyle(AppDesignTokens.sub)
                                 .padding(.top, 24)
                         }
                     }
@@ -586,7 +572,7 @@ struct BadgeDetailSheet: View {
             } label: {
                 Text("Close")
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(palette.accent)
+                    .foregroundStyle(AppDesignTokens.accent)
                     .fixedSize(horizontal: true, vertical: false)
                     .padding(.vertical, 8)
                     .padding(.horizontal, 4)
@@ -598,10 +584,10 @@ struct BadgeDetailSheet: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 14)
-        .background(palette.canvas)
+        .background(AppDesignTokens.bgCenter)
         .overlay(alignment: .bottom) {
             Rectangle()
-                .fill(palette.border.opacity(0.55))
+                .fill(AppDesignTokens.hairline)
                 .frame(height: 1)
         }
     }
@@ -611,18 +597,18 @@ struct BadgeDetailSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Lock Screen widget")
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(palette.secondaryText)
+                .foregroundStyle(AppDesignTokens.sub)
                 .textCase(.uppercase)
                 .tracking(0.8)
 
             if isLockScreenSelected {
                 Label("Using on Lock Screen", systemImage: "checkmark.circle.fill")
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(palette.accent)
+                    .foregroundStyle(AppDesignTokens.accent)
 
                 Text("This badge appears when you add the Bible Life Lock Screen widget.")
                     .font(.caption)
-                    .foregroundStyle(palette.secondaryText)
+                    .foregroundStyle(AppDesignTokens.sub)
                     .fixedSize(horizontal: false, vertical: true)
 
                 Button {
@@ -636,7 +622,7 @@ struct BadgeDetailSheet: View {
                         .buttonLabelHitRoundRect(cornerRadius: 12)
                 }
                 .buttonStyle(.bordered)
-                .tint(palette.secondaryText)
+                .tint(AppDesignTokens.sub)
             } else {
                 Button {
                     onSelectForLockScreen()
@@ -649,7 +635,7 @@ struct BadgeDetailSheet: View {
                         .buttonLabelHitRoundRect(cornerRadius: 12)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(palette.headerAccent)
+                .tint(AppDesignTokens.accentDeep)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -678,11 +664,11 @@ struct BadgeDetailSheet: View {
         HStack {
             Text(label)
                 .font(.subheadline)
-                .foregroundStyle(palette.secondaryText)
+                .foregroundStyle(AppDesignTokens.sub)
             Spacer()
             Text(value)
                 .font(.subheadline.weight(.medium))
-                .foregroundStyle(palette.primaryText)
+                .foregroundStyle(AppDesignTokens.ink)
         }
     }
 }
@@ -691,7 +677,6 @@ struct BadgeDetailSheet: View {
 
 struct BadgeUnlockedSheet: View {
     let achievement: Achievement
-    let palette: AppThemePalette
     let onContinue: () -> Void
 
     @State private var iconScale: CGFloat = 0.3
@@ -704,7 +689,7 @@ struct BadgeUnlockedSheet: View {
 
     var body: some View {
         ZStack {
-            palette.canvas.ignoresSafeArea()
+            AppDesignTokens.bgCenter.ignoresSafeArea()
 
             ForEach(confettiParticles) { particle in
                 ConfettiPieceView(particle: particle, active: confettiActive)
@@ -715,7 +700,7 @@ struct BadgeUnlockedSheet: View {
 
                 ZStack {
                     Circle()
-                        .fill(palette.accent.opacity(0.12))
+                        .fill(AppDesignTokens.accent.opacity(0.12))
                         .frame(width: 160, height: 160)
                         .shadow(
                             color: achievement.rarity.glowColor.opacity(0.6),
@@ -723,12 +708,12 @@ struct BadgeUnlockedSheet: View {
                         )
 
                     Circle()
-                        .stroke(palette.accent.opacity(0.35), lineWidth: 2)
+                        .stroke(AppDesignTokens.accent.opacity(0.35), lineWidth: 2)
                         .frame(width: 160, height: 160)
 
                     Image(systemName: achievement.symbolName)
                         .font(.system(size: 64, weight: .medium))
-                        .foregroundStyle(palette.accent)
+                        .foregroundStyle(AppDesignTokens.accent)
                         .shadow(
                             color: achievement.rarity.glowColor,
                             radius: glowRadius * 0.6
@@ -742,15 +727,15 @@ struct BadgeUnlockedSheet: View {
                         .font(.caption.weight(.bold))
                         .textCase(.uppercase)
                         .tracking(2)
-                        .foregroundStyle(palette.accent)
+                        .foregroundStyle(AppDesignTokens.accent)
 
                     Text(achievement.name)
-                        .font(.system(.title, design: .serif, weight: .bold))
-                        .foregroundStyle(palette.primaryText)
+                        .font(AppDesignTokens.display(size: 28))
+                        .foregroundStyle(AppDesignTokens.ink)
 
                     Text(achievement.badgeDescription)
                         .font(.title3)
-                        .foregroundStyle(palette.secondaryText)
+                        .foregroundStyle(AppDesignTokens.sub)
                         .multilineTextAlignment(.center)
 
                     Text(achievement.rarity.rawValue.uppercased())
@@ -766,7 +751,7 @@ struct BadgeUnlockedSheet: View {
                                         .stroke(achievement.rarity.glowColor.opacity(0.5), lineWidth: 1)
                                 )
                         )
-                        .foregroundStyle(palette.primaryText)
+                        .foregroundStyle(AppDesignTokens.ink)
                         .padding(.top, 4)
                 }
                 .padding(.top, 28)
@@ -780,17 +765,17 @@ struct BadgeUnlockedSheet: View {
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 60)
+                        .frame(height: 58)
                         .background(
                             LinearGradient(
-                                colors: [palette.headerAccent, palette.accent],
-                                startPoint: .leading,
-                                endPoint: .trailing
+                                colors: [AppDesignTokens.accent, AppDesignTokens.accentDeep],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
                             )
                         )
-                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                        .buttonLabelHitRoundRect(cornerRadius: 20)
-                        .shadow(color: palette.shadow.opacity(0.34), radius: 18, x: 0, y: 10)
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .buttonLabelHitRoundRect(cornerRadius: 18)
+                        .shadow(color: AppDesignTokens.accentDeep.opacity(0.34), radius: 18, x: 0, y: 10)
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, 24)
@@ -908,7 +893,6 @@ private struct ConfettiTriangle: Shape {
 }
 
 struct WidgetPreviewCard: View {
-    let palette: AppThemePalette
     let verseReference: String
     let taskTitle: String
 
@@ -916,42 +900,42 @@ struct WidgetPreviewCard: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("BIBLE LIFE")
                 .font(.caption2.weight(.semibold))
-                .foregroundStyle(palette.secondaryText)
+                .foregroundStyle(AppDesignTokens.sub)
 
             Text("Daily Verse")
                 .font(.headline)
-                .foregroundStyle(palette.primaryText)
+                .foregroundStyle(AppDesignTokens.ink)
 
             Text(verseReference)
                 .font(.subheadline)
-                .foregroundStyle(palette.secondaryText)
+                .foregroundStyle(AppDesignTokens.sub)
 
             Divider()
-                .overlay(palette.border.opacity(0.7))
+                .overlay(AppDesignTokens.hairline)
 
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Today's Action")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(palette.secondaryText)
+                        .foregroundStyle(AppDesignTokens.sub)
                     Text(taskTitle)
                         .font(.subheadline.weight(.medium))
-                        .foregroundStyle(palette.primaryText)
+                        .foregroundStyle(AppDesignTokens.ink)
                 }
 
                 Spacer()
 
                 Image(systemName: "sparkles.rectangle.stack.fill")
                     .font(.title3)
-                    .foregroundStyle(palette.accent)
+                    .foregroundStyle(AppDesignTokens.accent)
             }
         }
         .padding(16)
-        .background(palette.card.opacity(0.92))
+        .background(AppDesignTokens.cardBg.opacity(0.92))
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .stroke(palette.border.opacity(0.75), lineWidth: 1)
+                .stroke(AppDesignTokens.hairline, lineWidth: 1)
         )
     }
 }
@@ -959,20 +943,19 @@ struct WidgetPreviewCard: View {
 struct EmptyStateView: View {
     let title: String
     let subtitle: String
-    let palette: AppThemePalette
 
     var body: some View {
-        CardContainer(palette: palette) {
+        CardContainer {
             VStack(spacing: 12) {
                 Image(systemName: "book.closed")
                     .font(.largeTitle)
-                    .foregroundStyle(palette.accent)
+                    .foregroundStyle(AppDesignTokens.accent)
                 Text(title)
                     .font(.headline)
-                    .foregroundStyle(palette.primaryText)
+                    .foregroundStyle(AppDesignTokens.ink)
                 Text(subtitle)
                     .font(.subheadline)
-                    .foregroundStyle(palette.secondaryText)
+                    .foregroundStyle(AppDesignTokens.sub)
                     .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)

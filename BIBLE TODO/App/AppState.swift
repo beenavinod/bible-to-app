@@ -24,8 +24,6 @@ final class AppState: ObservableObject {
     @Published private(set) var service: BibleService
     @Published private(set) var authSessionRevision = 0
 
-    @Published private(set) var theme: AppTheme
-    @Published private(set) var background: AppBackground
     @Published private(set) var homeWallpaper: HomeWallpaper
     @Published private(set) var widgetsEnabled: Bool
     @Published private(set) var hasCompletedOnboarding: Bool
@@ -59,8 +57,6 @@ final class AppState: ObservableObject {
         self.persistence = persistence
         self.repository = supabaseClient.map { BibleTodoRepository(client: $0) }
 
-        theme = persistence.selectedTheme()
-        background = persistence.selectedBackground()
         homeWallpaper = persistence.selectedHomeWallpaper()
         widgetsEnabled = persistence.widgetsEnabled()
         hasCompletedOnboarding = persistence.hasCompletedOnboarding()
@@ -83,8 +79,6 @@ final class AppState: ObservableObject {
         self.repository = nil
         self.service = MockBibleService()
         self.sessionUserId = nil
-        theme = persistence.selectedTheme()
-        background = persistence.selectedBackground()
         homeWallpaper = persistence.selectedHomeWallpaper()
         widgetsEnabled = persistence.widgetsEnabled()
         hasCompletedOnboarding = true
@@ -97,10 +91,6 @@ final class AppState: ObservableObject {
                 self?.subscriptionManagerForWidgets?.isPremium ?? WidgetDataStore.readPremiumUnlocked()
             }
         )
-    }
-
-    var palette: AppThemePalette {
-        theme.palette
     }
 
     // MARK: - Bootstrap
@@ -293,33 +283,17 @@ final class AppState: ObservableObject {
         rootPhase = .onboarding
     }
 
-    // MARK: - Settings / theme
-
-    func setTheme(_ theme: AppTheme) {
-        self.theme = theme
-        persistence.setSelectedTheme(theme)
-    }
-
-    func setBackground(_ background: AppBackground) {
-        self.background = background
-        persistence.setSelectedBackground(background)
-    }
+    // MARK: - Settings
 
     func setHomeWallpaper(_ wallpaper: HomeWallpaper) {
         homeWallpaper = wallpaper
         persistence.setSelectedHomeWallpaper(wallpaper)
     }
 
-    /// When a subscription lapses, snap wallpaper / app background back to free-tier options.
+    /// When a subscription lapses, snap wallpaper back to free-tier options.
     func applyFreeTierRestrictionsIfNeeded() {
         if homeWallpaper.isPremiumOnly {
             setHomeWallpaper(.w1)
-        }
-        if background.isPremiumOnly {
-            setBackground(.plain)
-        }
-        if theme.isPremiumOnly {
-            setTheme(.oliveMist)
         }
     }
 

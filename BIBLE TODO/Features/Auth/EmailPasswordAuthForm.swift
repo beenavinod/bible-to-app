@@ -8,14 +8,9 @@ enum EmailPasswordAuthMode: String, CaseIterable {
 }
 
 struct EmailPasswordAuthForm: View {
-    /// Passed explicitly so this form never depends on SwiftUI propagating `environmentObject` (missing object crashes at launch).
     let appState: AppState
-    let palette: AppThemePalette
-    /// Invoked after a successful `signIn` or `signUp` (e.g. advance onboarding).
     let onSuccess: (() -> Void)?
-    /// When `true`, hides the mode toggle and locks to `.signUp` (used during onboarding).
     var signUpOnly: Bool = false
-    /// When `true`, hides the mode toggle and locks to `.signIn` (used on the welcome/sign-in page).
     var signInOnly: Bool = false
 
     @State private var mode: EmailPasswordAuthMode = .signIn
@@ -28,7 +23,6 @@ struct EmailPasswordAuthForm: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             if !signUpOnly && !signInOnly {
-                // Avoid `.segmented` Picker: it can fault on macOS when this view is removed right after sign-in.
                 HStack(spacing: 4) {
                     ForEach(EmailPasswordAuthMode.allCases, id: \.self) { m in
                         Button {
@@ -36,12 +30,12 @@ struct EmailPasswordAuthForm: View {
                         } label: {
                             Text(m.rawValue)
                                 .font(.subheadline.weight(mode == m ? .semibold : .regular))
-                                .foregroundStyle(mode == m ? palette.primaryText : palette.secondaryText)
+                                .foregroundStyle(mode == m ? AppDesignTokens.ink : AppDesignTokens.sub)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 10)
                                 .background {
                                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                        .fill(mode == m ? palette.card : Color.clear)
+                                        .fill(mode == m ? AppDesignTokens.cardBg : Color.clear)
                                 }
                                 .buttonLabelHitRoundRect(cornerRadius: 10)
                         }
@@ -49,37 +43,37 @@ struct EmailPasswordAuthForm: View {
                     }
                 }
                 .padding(4)
-                .background(palette.secondaryText.opacity(0.12))
+                .background(AppDesignTokens.sub.opacity(0.12))
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("Username or email")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(palette.secondaryText)
+                    .foregroundStyle(AppDesignTokens.sub)
                 TextField("", text: $username)
                     .textContentType(.username)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .font(.body)
-                    .foregroundStyle(palette.primaryText)
-                    .tint(palette.accent)
+                    .foregroundStyle(AppDesignTokens.ink)
+                    .tint(AppDesignTokens.accent)
                     .padding(14)
-                    .background(palette.card)
+                    .background(AppDesignTokens.cardBg)
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("Password")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(palette.secondaryText)
+                    .foregroundStyle(AppDesignTokens.sub)
                 SecureField("", text: $password)
                     .textContentType(mode == .signUp ? .newPassword : .password)
                     .font(.body)
-                    .foregroundStyle(palette.primaryText)
-                    .tint(palette.accent)
+                    .foregroundStyle(AppDesignTokens.ink)
+                    .tint(AppDesignTokens.accent)
                     .padding(14)
-                    .background(palette.card)
+                    .background(AppDesignTokens.cardBg)
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
 
@@ -87,14 +81,14 @@ struct EmailPasswordAuthForm: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Confirm password")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(palette.secondaryText)
+                        .foregroundStyle(AppDesignTokens.sub)
                     SecureField("", text: $confirmPassword)
                         .textContentType(.newPassword)
                         .font(.body)
-                        .foregroundStyle(palette.primaryText)
-                        .tint(palette.accent)
+                        .foregroundStyle(AppDesignTokens.ink)
+                        .tint(AppDesignTokens.accent)
                         .padding(14)
-                        .background(palette.card)
+                        .background(AppDesignTokens.cardBg)
                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
             }
@@ -116,7 +110,13 @@ struct EmailPasswordAuthForm: View {
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 16)
-                .background(palette.headerAccent)
+                .background(
+                    LinearGradient(
+                        colors: [AppDesignTokens.accent, AppDesignTokens.accentDeep],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                )
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .buttonLabelHitRoundRect(cornerRadius: 16)
             }

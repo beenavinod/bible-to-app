@@ -7,41 +7,70 @@ enum AppTab: Hashable {
     case settings
 }
 
-enum AppTheme: String, CaseIterable, Codable {
-    case oliveMist
-    case sand
-    case twilight
+// MARK: - App-wide Design Tokens (Dawn palette from Project Ray)
 
-    var displayName: String {
-        switch self {
-        case .oliveMist: "Olive Mist"
-        case .sand: "Soft Sand"
-        case .twilight: "Evening Calm"
-        }
+/// Unified design token set for the entire app. Uses the fixed "Dawn" palette
+/// (terracotta-apricot accent on warm cream) from the Project Ray design system.
+/// The home wallpaper picker changes only the background — accent colors stay Dawn.
+enum AppDesignTokens {
+    // MARK: Text Colors
+    static let ink = Color(red: 0.102, green: 0.094, blue: 0.075)           // #1A1813
+    static let inkSoft = Color(red: 0.227, green: 0.208, blue: 0.169)       // #3A352B
+    static let sub = Color(red: 0.541, green: 0.514, blue: 0.467)           // #8A8377
+    static let subFaint = Color(red: 0.706, green: 0.682, blue: 0.635)      // #B4AEA2
+
+    // MARK: Surface Colors
+    static let cardBg = Color(red: 0.988, green: 0.984, blue: 0.969)        // #FCFBF7
+    static let cardBorder = Color(red: 0.102, green: 0.094, blue: 0.075).opacity(0.06)
+    static let hairline = Color(red: 0.102, green: 0.094, blue: 0.075).opacity(0.06)
+    static let trackBg = Color(red: 0.102, green: 0.094, blue: 0.075).opacity(0.07)
+
+    // MARK: Dawn Accent (Terracotta-Apricot — sunrise hope)
+    static let accent = Color(red: 0.835, green: 0.541, blue: 0.388)        // #D58A63
+    static let accentDeep = Color(red: 0.761, green: 0.451, blue: 0.298)    // #C2734C
+    static let accentSoft = Color(red: 0.957, green: 0.878, blue: 0.824)    // #F4E0D2
+    static let accentRing = Color(red: 0.835, green: 0.541, blue: 0.388).opacity(0.18)
+
+    // MARK: Motif Gradient (for orb/decorative elements)
+    static let motifStart = Color(red: 0.965, green: 0.851, blue: 0.722)    // #F6D9B8
+    static let motifMid = Color(red: 0.914, green: 0.659, blue: 0.494)      // #E9A87E
+    static let motifEnd = Color(red: 0.851, green: 0.557, blue: 0.627)      // #D98EA0
+
+    // MARK: Background Gradient (dawn)
+    static let bgCenter = Color(red: 0.984, green: 0.922, blue: 0.878)      // #FBEBE0
+    static let bgMid = Color(red: 0.973, green: 0.929, blue: 0.890)         // #F8EDE3
+    static let bgEdge = Color(red: 0.957, green: 0.933, blue: 0.886)        // #F4EEE2
+
+    // MARK: Shadows
+    static let cardShadow1 = Color(red: 0.102, green: 0.094, blue: 0.075).opacity(0.03)
+    static let cardShadow2 = Color(red: 0.102, green: 0.094, blue: 0.075).opacity(0.28)
+    static let shadow = Color.black.opacity(0.08)
+
+    // MARK: Fonts
+    static let serifFamily = "Newsreader"
+
+    /// Medium-weight serif for headlines / display text.
+    static func display(size: CGFloat) -> Font {
+        .custom("Newsreader-Medium", size: size)
     }
 
-    /// Accent themes beyond the default `oliveMist` require Premium.
-    var isPremiumOnly: Bool {
-        switch self {
-        case .oliveMist: false
-        case .sand, .twilight: true
-        }
+    /// Medium-italic serif for display emphasis.
+    static func displayItalic(size: CGFloat) -> Font {
+        .custom("Newsreader-MediumItalic", size: size)
+    }
+
+    /// Regular-italic serif for quotes, taglines, footers.
+    static func serifItalic(size: CGFloat) -> Font {
+        .custom("Newsreader-Italic", size: size)
+    }
+
+    /// Regular-weight serif for body/verse text.
+    static func serifRegular(size: CGFloat) -> Font {
+        .custom("Newsreader-Regular", size: size)
     }
 }
 
-enum AppBackground: String, CaseIterable, Codable {
-    case plain
-    case dawn
-    case meadow
-
-    var displayName: String {
-        switch self {
-        case .plain: "Plain"
-        case .dawn: "Dawn Wash"
-        case .meadow: "Meadow Glow"
-        }
-    }
-}
+// MARK: - Home Wallpaper
 
 /// Light solid fills, soft vertical gradients, and bundled photo wallpapers for the Home tab.
 enum HomeWallpaper: String, CaseIterable, Codable {
@@ -123,8 +152,6 @@ enum HomeWallpaper: String, CaseIterable, Codable {
     var isImageWallpaper: Bool { imageAssetName != nil }
 
     /// Full-bleed solid fill, or the **top** stop of a gradient (for previews / fallbacks).
-    /// Photo wallpapers return a warm neutral so the picker thumbnail has a tinted background
-    /// while the actual image loads.
     var solidBackgroundColor: Color {
         switch self {
         case .w1:
@@ -234,8 +261,6 @@ enum HomeWallpaper: String, CaseIterable, Codable {
     }
 
     /// Text / chrome on the Home screen.
-    /// Solid / gradient fills use dark-on-light; photo wallpapers use light-on-dark with stronger
-    /// legibility shadows so text remains readable over unpredictable imagery.
     var homeForeground: HomeForegroundStyle {
         if isImageWallpaper {
             return HomeForegroundStyle(
@@ -271,17 +296,13 @@ struct HomeForegroundStyle {
     let secondary: Color
     let tertiary: Color
     let glassStroke: Color
-    /// Subtle halo behind glyphs on busy or tinted fills.
     let legibilityShadow: Color
-    /// Squircle fill behind toolbar icons (not `Material`, so it doesn't follow system appearance).
     let iconBackdrop: Color
-    /// Task card tint (follows wallpaper contrast group).
     let taskCardFill: Color
     let taskHoldTrackFill: Color
     let taskCardShadow: Color
     let prefersLightStatusBar: Bool
 
-    /// Always-dark text for content inside the task card (which has a light fill regardless of wallpaper).
     var taskCardPrimary: Color {
         Color(red: 0.11, green: 0.11, blue: 0.12)
     }
@@ -293,137 +314,7 @@ struct HomeForegroundStyle {
     }
 }
 
-enum ColorToken: String, Codable, CaseIterable {
-    case canvas
-    case card
-    case primaryText
-    case secondaryText
-    case softGreen
-    case softGreenDark
-    case softGold
-    case softGoldDark
-    case accentRose
-    case accentBlue
-    case border
-    case shadow
-    case white
-
-    var color: Color {
-        switch self {
-        case .canvas:
-            Color(red: 0.93, green: 0.95, blue: 0.91)
-        case .card:
-            Color(red: 0.99, green: 0.98, blue: 0.97)
-        case .primaryText:
-            Color(red: 0.24, green: 0.23, blue: 0.20)
-        case .secondaryText:
-            Color(red: 0.50, green: 0.49, blue: 0.44)
-        case .softGreen:
-            Color(red: 0.76, green: 0.82, blue: 0.70)
-        case .softGreenDark:
-            Color(red: 0.60, green: 0.70, blue: 0.55)
-        case .softGold:
-            Color(red: 0.88, green: 0.82, blue: 0.68)
-        case .softGoldDark:
-            Color(red: 0.74, green: 0.66, blue: 0.48)
-        case .accentRose:
-            Color(red: 0.83, green: 0.64, blue: 0.64)
-        case .accentBlue:
-            Color(red: 0.59, green: 0.69, blue: 0.84)
-        case .border:
-            Color(red: 0.87, green: 0.84, blue: 0.77)
-        case .shadow:
-            Color.black.opacity(0.08)
-        case .white:
-            .white
-        }
-    }
-}
-
-struct AppThemePalette: Equatable {
-    let canvas: Color
-    let card: Color
-    let headerAccent: Color
-    let tabInactive: Color
-    let primaryText: Color
-    let secondaryText: Color
-    let border: Color
-    let shadow: Color
-    let accent: Color
-    let accentSecondary: Color
-}
-
-extension AppTheme {
-    var palette: AppThemePalette {
-        switch self {
-        case .oliveMist:
-            AppThemePalette(
-                canvas: ColorToken.canvas.color,
-                card: ColorToken.card.color,
-                headerAccent: ColorToken.softGreen.color,
-                tabInactive: ColorToken.softGold.color,
-                primaryText: ColorToken.primaryText.color,
-                secondaryText: ColorToken.secondaryText.color,
-                border: ColorToken.border.color,
-                shadow: ColorToken.shadow.color,
-                accent: ColorToken.softGreenDark.color,
-                accentSecondary: ColorToken.softGoldDark.color
-            )
-        case .sand:
-            AppThemePalette(
-                canvas: Color(red: 0.96, green: 0.93, blue: 0.88),
-                card: Color(red: 0.99, green: 0.98, blue: 0.96),
-                headerAccent: Color(red: 0.86, green: 0.76, blue: 0.66),
-                tabInactive: Color(red: 0.81, green: 0.73, blue: 0.62),
-                primaryText: Color(red: 0.26, green: 0.21, blue: 0.19),
-                secondaryText: Color(red: 0.49, green: 0.43, blue: 0.38),
-                border: Color(red: 0.88, green: 0.80, blue: 0.72),
-                shadow: Color.black.opacity(0.07),
-                accent: Color(red: 0.72, green: 0.57, blue: 0.44),
-                accentSecondary: Color(red: 0.63, green: 0.51, blue: 0.39)
-            )
-        case .twilight:
-            AppThemePalette(
-                canvas: Color(red: 0.16, green: 0.18, blue: 0.19),
-                card: Color(red: 0.20, green: 0.22, blue: 0.24),
-                headerAccent: Color(red: 0.43, green: 0.53, blue: 0.49),
-                tabInactive: Color(red: 0.40, green: 0.37, blue: 0.30),
-                primaryText: Color(red: 0.95, green: 0.94, blue: 0.90),
-                secondaryText: Color(red: 0.76, green: 0.75, blue: 0.70),
-                border: Color(red: 0.30, green: 0.32, blue: 0.34),
-                shadow: Color.black.opacity(0.28),
-                accent: Color(red: 0.67, green: 0.77, blue: 0.65),
-                accentSecondary: Color(red: 0.86, green: 0.77, blue: 0.59)
-            )
-        }
-    }
-}
-
-extension AppBackground {
-    var gradientColors: [Color] {
-        switch self {
-        case .plain:
-            [ColorToken.canvas.color, ColorToken.card.color]
-        case .dawn:
-            [Color(red: 0.98, green: 0.94, blue: 0.90), Color(red: 0.92, green: 0.95, blue: 0.89)]
-        case .meadow:
-            [Color(red: 0.90, green: 0.94, blue: 0.87), Color(red: 0.96, green: 0.94, blue: 0.89)]
-        }
-    }
-}
-
-
 extension HomeWallpaper {
     /// Gradient and photo wallpapers require Premium.
     var isPremiumOnly: Bool { homeLinearGradient != nil || isImageWallpaper }
-}
-
-extension AppBackground {
-    /// App-wide gradient backgrounds (`dawn`, `meadow`) require Premium; `plain` is free.
-    var isPremiumOnly: Bool {
-        switch self {
-        case .plain: false
-        case .dawn, .meadow: true
-        }
-    }
 }

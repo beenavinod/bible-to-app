@@ -2,7 +2,6 @@ import SwiftUI
 
 struct BibleReaderView: View {
     let onDismiss: () -> Void
-    let appPalette: AppThemePalette
 
     @StateObject private var model: BibleReaderViewModel
 
@@ -13,12 +12,10 @@ struct BibleReaderView: View {
     init(
         onDismiss: @escaping () -> Void,
         persistence: AppPersistence,
-        appPalette: AppThemePalette,
         startBook: String = "Genesis",
         startChapter: Int = 1
     ) {
         self.onDismiss = onDismiss
-        self.appPalette = appPalette
         _model = StateObject(
             wrappedValue: BibleReaderViewModel(persistence: persistence, book: startBook, chapter: startChapter)
         )
@@ -64,7 +61,7 @@ struct BibleReaderView: View {
                                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                                         Text("\(verse.n)")
                                             .font(.system(size: verseNumSize, weight: .medium, design: .rounded))
-                                            .foregroundStyle(palette.verseNumber)
+                                            .foregroundStyle(AppDesignTokens.accentDeep)
                                             .frame(width: 26, alignment: .trailing)
 
                                         Text(verse.t)
@@ -122,7 +119,6 @@ struct BibleReaderView: View {
         }
         .sheet(isPresented: $showBookPicker) {
             BibleBookChapterPickerSheet(
-                appPalette: appPalette,
                 books: model.booksTOC,
                 selectedBook: model.book,
                 selectedChapter: model.chapter,
@@ -139,10 +135,10 @@ struct BibleReaderView: View {
             }
         }
         .sheet(isPresented: $showReaderOptions) {
-            BibleReaderOptionsSheet(model: model, appPalette: appPalette)
+            BibleReaderOptionsSheet(model: model)
                 .presentationDetents([.height(340)])
                 .presentationDragIndicator(.visible)
-                .presentationBackground(appPalette.card)
+                .presentationBackground(AppDesignTokens.cardBg)
                 .presentationBackgroundInteraction(.disabled)
         }
     }
@@ -159,6 +155,17 @@ struct BibleReaderView: View {
                     .buttonLabelHitCircle()
             }
             .buttonStyle(.plain)
+
+            Spacer()
+
+            VStack(spacing: 2) {
+                Text(model.book)
+                    .font(AppDesignTokens.display(size: 21))
+                    .foregroundStyle(palette.body)
+                Text("Chapter \(model.chapter)")
+                    .font(.caption)
+                    .foregroundStyle(palette.verseNumber)
+            }
 
             Spacer()
 
@@ -212,7 +219,6 @@ struct BibleReaderView: View {
 // MARK: - Book / chapter sheet
 
 private struct BibleBookChapterPickerSheet: View {
-    let appPalette: AppThemePalette
     let books: [BibleBookTOC]
     let selectedBook: String
     let selectedChapter: Int
@@ -225,7 +231,7 @@ private struct BibleBookChapterPickerSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                appPalette.canvas
+                AppDesignTokens.bgCenter
                     .ignoresSafeArea()
 
                 ScrollView {
@@ -239,24 +245,24 @@ private struct BibleBookChapterPickerSheet: View {
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(appPalette.card, for: .navigationBar)
+            .toolbarBackground(AppDesignTokens.cardBg, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button(action: onClose) {
                         Image(systemName: "xmark")
                             .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(appPalette.primaryText)
+                            .foregroundStyle(AppDesignTokens.ink)
                             .frame(width: 36, height: 36)
-                            .background(Circle().fill(appPalette.card))
-                            .overlay(Circle().stroke(appPalette.border.opacity(0.55), lineWidth: 1))
+                            .background(Circle().fill(AppDesignTokens.cardBg))
+                            .overlay(Circle().stroke(AppDesignTokens.hairline, lineWidth: 1))
                             .buttonLabelHitCircle()
                     }
                 }
                 ToolbarItem(placement: .principal) {
                     Text("Books")
                         .font(.headline.weight(.semibold))
-                        .foregroundStyle(appPalette.primaryText)
+                        .foregroundStyle(AppDesignTokens.ink)
                 }
             }
         }
@@ -275,14 +281,14 @@ private struct BibleBookChapterPickerSheet: View {
                 HStack {
                     Text(book.name)
                         .font(.body.weight(.medium))
-                        .foregroundStyle(appPalette.primaryText)
+                        .foregroundStyle(AppDesignTokens.ink)
                     Spacer()
                     Image(systemName: expanded ? "chevron.up" : "chevron.down")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(expanded ? appPalette.card : appPalette.secondaryText)
+                        .foregroundStyle(expanded ? .white : AppDesignTokens.sub)
                         .frame(width: 32, height: 32)
-                        .background(Circle().fill(expanded ? appPalette.accent : appPalette.card))
-                        .overlay(Circle().stroke(appPalette.border.opacity(0.55), lineWidth: expanded ? 0 : 1))
+                        .background(Circle().fill(expanded ? AppDesignTokens.accent : AppDesignTokens.cardBg))
+                        .overlay(Circle().stroke(AppDesignTokens.hairline, lineWidth: expanded ? 0 : 1))
                 }
                 .padding(.vertical, 14)
                 .contentShape(Rectangle())
@@ -298,16 +304,16 @@ private struct BibleBookChapterPickerSheet: View {
                         } label: {
                             Text("\(ch)")
                                 .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(appPalette.primaryText)
+                                .foregroundStyle(AppDesignTokens.ink)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 44)
                                 .background(
                                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                        .fill(appPalette.card.opacity(0.95))
+                                        .fill(AppDesignTokens.cardBg.opacity(0.95))
                                 )
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                        .stroke(isOn ? appPalette.accent : appPalette.border.opacity(0.45), lineWidth: isOn ? 2 : 1)
+                                        .stroke(isOn ? AppDesignTokens.accent : AppDesignTokens.hairline, lineWidth: isOn ? 2 : 1)
                                 )
                                 .buttonLabelHitRoundRect(cornerRadius: 10)
                         }
@@ -318,7 +324,7 @@ private struct BibleBookChapterPickerSheet: View {
             }
 
             Divider()
-                .background(appPalette.border.opacity(0.45))
+                .background(AppDesignTokens.hairline)
         }
     }
 }
@@ -327,26 +333,25 @@ private struct BibleBookChapterPickerSheet: View {
 
 private struct BibleReaderOptionsSheet: View {
     @ObservedObject var model: BibleReaderViewModel
-    let appPalette: AppThemePalette
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ZStack {
-            appPalette.card
+            AppDesignTokens.cardBg
                 .ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: 20) {
                 HStack(alignment: .center) {
                     Text("Reading")
                         .font(.headline.weight(.semibold))
-                        .foregroundStyle(appPalette.primaryText)
+                        .foregroundStyle(AppDesignTokens.ink)
                     Spacer()
                     Button {
                         dismiss()
                     } label: {
                         Text("Done")
                             .font(.headline.weight(.semibold))
-                            .foregroundStyle(appPalette.accent)
+                            .foregroundStyle(AppDesignTokens.accent)
                             .padding(.vertical, 8)
                             .padding(.horizontal, 6)
                             .buttonLabelHitRect()
@@ -374,18 +379,18 @@ private struct BibleReaderOptionsSheet: View {
         HStack(spacing: 14) {
             Text("A")
                 .font(.caption.weight(.bold))
-                .foregroundStyle(appPalette.accent)
+                .foregroundStyle(AppDesignTokens.accent)
             PlainContinuousSlider(
                 value: fontScaleBinding,
                 range: 0.85 ... 1.45,
-                trackColor: appPalette.border.opacity(0.45),
-                fillColor: appPalette.accent.opacity(0.35),
-                thumbFill: appPalette.card,
-                thumbStroke: appPalette.accent.opacity(0.9)
+                trackColor: AppDesignTokens.hairline,
+                fillColor: AppDesignTokens.accentSoft,
+                thumbFill: AppDesignTokens.cardBg,
+                thumbStroke: AppDesignTokens.accent.opacity(0.9)
             )
             Text("A")
                 .font(.title2.weight(.bold))
-                .foregroundStyle(appPalette.accent)
+                .foregroundStyle(AppDesignTokens.accent)
         }
     }
 
@@ -395,10 +400,10 @@ private struct BibleReaderOptionsSheet: View {
             PlainContinuousSlider(
                 value: lineSpacingBinding,
                 range: 0 ... 16,
-                trackColor: appPalette.border.opacity(0.45),
-                fillColor: appPalette.accent.opacity(0.35),
-                thumbFill: appPalette.card,
-                thumbStroke: appPalette.accent.opacity(0.9)
+                trackColor: AppDesignTokens.hairline,
+                fillColor: AppDesignTokens.accentSoft,
+                thumbFill: AppDesignTokens.cardBg,
+                thumbStroke: AppDesignTokens.accent.opacity(0.9)
             )
             lineSpacingIcon(compact: false)
         }
@@ -434,7 +439,7 @@ private struct BibleReaderOptionsSheet: View {
         VStack(spacing: compact ? 3 : 6) {
             ForEach(0 ..< 3, id: \.self) { _ in
                 RoundedRectangle(cornerRadius: 1)
-                    .fill(appPalette.accent.opacity(0.85))
+                    .fill(AppDesignTokens.accent.opacity(0.85))
                     .frame(width: 22, height: 2)
             }
         }
@@ -459,12 +464,12 @@ private struct BibleReaderOptionsSheet: View {
                             .frame(height: 44)
                             .overlay(
                                 Capsule()
-                                    .stroke(appPalette.border.opacity(theme == .midnight ? 0.35 : 0.55), lineWidth: 1)
+                                    .stroke(AppDesignTokens.hairline, lineWidth: 1)
                             )
                         if on {
                             Image(systemName: "checkmark")
                                 .font(.caption.weight(.bold))
-                                .foregroundStyle(theme == .midnight ? Color.white : appPalette.accent)
+                                .foregroundStyle(theme == .midnight ? Color.white : AppDesignTokens.accent)
                         }
                     }
                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -538,5 +543,5 @@ private struct PlainContinuousSlider: View {
 }
 
 #Preview("Bible reader") {
-    BibleReaderView(onDismiss: {}, persistence: PreviewPersistence(), appPalette: AppTheme.oliveMist.palette)
+    BibleReaderView(onDismiss: {}, persistence: PreviewPersistence())
 }

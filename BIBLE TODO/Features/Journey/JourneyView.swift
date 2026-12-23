@@ -13,14 +13,13 @@ struct JourneyView: View {
 
     var body: some View {
         ZStack {
-            AppBackgroundView(background: appState.background)
+            AppBackgroundView()
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     TopBar(
-                        title: "Journey History",
+                        title: "Your Journey",
                         subtitle: nil,
-                        palette: appState.palette,
                         onShareTap: {
                             if subscription.isPremium {
                                 sharePayload = .streak(viewModel.summary, week: viewModel.weeklyRecords)
@@ -45,10 +44,10 @@ struct JourneyView: View {
             await viewModel.loadIfNeeded()
         }
         .sheet(item: $sharePayload) { payload in
-            ShareDrawerSheet(payload: payload, palette: appState.palette)
+            ShareDrawerSheet(payload: payload)
                 .presentationDetents([.height(520), .large])
                 .presentationDragIndicator(.visible)
-                .presentationBackground(appState.palette.canvas)
+                .presentationBackground(AppDesignTokens.bgCenter)
                 .presentationBackgroundInteraction(.disabled)
         }
         .sheet(item: $selectedBadge) { badge in
@@ -56,19 +55,18 @@ struct JourneyView: View {
                 achievement: badge,
                 unlocked: viewModel.isBadgeEarned(badge),
                 isLockScreenSelected: viewModel.lockScreenWidgetBadgeId == badge.id,
-                palette: appState.palette,
                 onSelectForLockScreen: { viewModel.setLockScreenWidgetBadgeId(badge.id) },
                 onClearLockScreenSelection: { viewModel.setLockScreenWidgetBadgeId(nil) }
             )
                 .presentationDetents([.height(640), .large])
                 .presentationDragIndicator(.visible)
-                .presentationBackground(appState.palette.canvas)
+                .presentationBackground(AppDesignTokens.bgCenter)
                 .presentationBackgroundInteraction(.disabled)
         }
     }
 
     private var streakCard: some View {
-        CardContainer(palette: appState.palette) {
+        CardContainer {
             VStack(alignment: .leading, spacing: 20) {
                 HStack {
                     statItem(title: "Current Streak", value: "\(viewModel.summary.currentStreak)", icon: "flame.fill")
@@ -79,21 +77,22 @@ struct JourneyView: View {
                 statText(title: "Total Days Completed", value: "\(viewModel.summary.totalCompletedDays)", centered: true)
 
                 Divider()
-                    .overlay(appState.palette.border)
+                    .overlay(AppDesignTokens.hairline)
 
                 VStack(alignment: .leading, spacing: 16) {
                     Text("THIS WEEK")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(appState.palette.primaryText)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(AppDesignTokens.sub)
+                        .tracking(1.7)
 
-                    WeekProgressView(records: viewModel.weeklyRecords, palette: appState.palette)
+                    WeekProgressView(records: viewModel.weeklyRecords)
 
                     Button {
                         viewModel.toggleCalendarExpanded()
                     } label: {
                         Text(viewModel.isCalendarExpanded ? "Hide Calendar" : "View Full Calendar")
                             .font(.subheadline)
-                            .foregroundStyle(appState.palette.accent)
+                            .foregroundStyle(AppDesignTokens.accentDeep)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
                             .buttonLabelHitRect()
@@ -112,11 +111,10 @@ struct JourneyView: View {
     private var calendarCard: some View {
         Group {
             if viewModel.isCalendarExpanded {
-                CardContainer(palette: appState.palette) {
+                CardContainer {
                     CalendarSectionView(
                         month: viewModel.displayedMonth,
                         records: viewModel.completedRecords,
-                        palette: appState.palette,
                         onPrevious: { viewModel.shiftMonth(by: -1) },
                         onNext: { viewModel.shiftMonth(by: 1) }
                     )
@@ -127,15 +125,16 @@ struct JourneyView: View {
     }
 
     private var achievementsCard: some View {
-        CardContainer(palette: appState.palette) {
+        CardContainer {
             VStack(alignment: .leading, spacing: 16) {
                 Text("ACHIEVEMENTS")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(appState.palette.primaryText)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(AppDesignTokens.sub)
+                    .tracking(1.7)
 
                 Text("Earn badges by building streaks and sharing. Tap one to choose which unlocked badge appears on the Lock Screen widget.")
                     .font(.subheadline)
-                    .foregroundStyle(appState.palette.secondaryText)
+                    .foregroundStyle(AppDesignTokens.sub)
 
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14, alignment: .top), count: 4), spacing: 18) {
                     ForEach(sortedAchievements.prefix(4)) { achievement in
@@ -149,8 +148,7 @@ struct JourneyView: View {
                             AchievementBadgeView(
                                 achievement: achievement,
                                 unlocked: viewModel.isBadgeEarned(achievement),
-                                isLockScreenSelected: viewModel.lockScreenWidgetBadgeId == achievement.id,
-                                palette: appState.palette
+                                isLockScreenSelected: viewModel.lockScreenWidgetBadgeId == achievement.id
                             )
                             .buttonLabelHitRect()
                         }
@@ -161,7 +159,6 @@ struct JourneyView: View {
         }
     }
 
-    /// Earned badges first (by weight ascending), then locked badges by weight ascending.
     private var sortedAchievements: [Achievement] {
         let earned = viewModel.achievements.filter { viewModel.isBadgeEarned($0) }
             .sorted { $0.weight < $1.weight }
@@ -173,20 +170,27 @@ struct JourneyView: View {
     private func statItem(title: String, value: String, icon: String) -> some View {
         HStack(spacing: 12) {
             Circle()
-                .fill(appState.palette.headerAccent.opacity(0.85))
+                .fill(
+                    LinearGradient(
+                        colors: [AppDesignTokens.accent, AppDesignTokens.accentDeep],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
                 .frame(width: 42, height: 42)
                 .overlay {
                     Image(systemName: icon)
                         .foregroundStyle(.white)
                 }
+                .shadow(color: AppDesignTokens.accentDeep.opacity(0.3), radius: 8, x: 0, y: 4)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.subheadline)
-                    .foregroundStyle(appState.palette.secondaryText)
+                    .foregroundStyle(AppDesignTokens.sub)
                 Text(value)
-                    .font(.system(size: 34, weight: .semibold, design: .rounded))
-                    .foregroundStyle(appState.palette.primaryText)
+                    .font(AppDesignTokens.display(size: 34))
+                    .foregroundStyle(AppDesignTokens.ink)
             }
         }
     }
@@ -195,10 +199,10 @@ struct JourneyView: View {
         VStack(spacing: 4) {
             Text(title)
                 .font(.subheadline)
-                .foregroundStyle(appState.palette.secondaryText)
+                .foregroundStyle(AppDesignTokens.sub)
             Text(value)
-                .font(.title.weight(.semibold))
-                .foregroundStyle(appState.palette.primaryText)
+                .font(AppDesignTokens.display(size: 26))
+                .foregroundStyle(AppDesignTokens.ink)
         }
         .frame(maxWidth: .infinity, alignment: centered ? .center : .trailing)
     }

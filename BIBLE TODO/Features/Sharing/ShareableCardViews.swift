@@ -8,11 +8,25 @@ private enum ShareExportLayout {
     static let width: CGFloat = 1080
     static let height: CGFloat = 1920
     static var aspectRatio: CGFloat { width / height }
-    /// ~390pt reference iPhone width: verse/task match on-screen home proportions at export width.
     static let storyTypographyScale: CGFloat = width / 390
     static let previewMaxHeight: CGFloat = 360
     static let horizontalPadding: CGFloat = 56
 }
+
+/// File-local shim so existing `palette.X` references compile against `AppDesignTokens`.
+private struct _SharePalette {
+    var canvas: Color { AppDesignTokens.bgCenter }
+    var card: Color { AppDesignTokens.cardBg }
+    var headerAccent: Color { AppDesignTokens.accent }
+    var accent: Color { AppDesignTokens.accent }
+    var primaryText: Color { AppDesignTokens.ink }
+    var secondaryText: Color { AppDesignTokens.sub }
+    var border: Color { AppDesignTokens.hairline }
+    var tabInactive: Color { AppDesignTokens.subFaint }
+    var shadow: Color { AppDesignTokens.shadow }
+}
+
+private let palette = _SharePalette()
 
 // MARK: - Payload
 
@@ -34,8 +48,6 @@ enum ShareDrawerPayload: Identifiable, Equatable {
 // MARK: - Background (aligned with app + streak / verse widgets)
 
 private struct ShareThemedCanvas: View {
-    let palette: AppThemePalette
-
     var body: some View {
         ZStack {
             LinearGradient(
@@ -156,7 +168,6 @@ private let shareWeekdayLabels = ["S", "M", "T", "W", "T", "F", "S"]
 struct ShareableStreakCardLayout: View {
     let summary: StreakSummary
     let week: [DailyRecord?]
-    let palette: AppThemePalette
 
     private let w = ShareExportLayout.width
     private let h = ShareExportLayout.height
@@ -179,7 +190,7 @@ struct ShareableStreakCardLayout: View {
 
     var body: some View {
         ZStack {
-            ShareThemedCanvas(palette: palette)
+            ShareThemedCanvas()
 
             VStack(spacing: 0) {
                 Spacer(minLength: h * 0.06)
@@ -366,7 +377,6 @@ struct ShareableStreakCardLayout: View {
 
 struct ShareableCardPreview: View {
     let payload: ShareDrawerPayload
-    let palette: AppThemePalette
     var verseShareIncludesTask: Bool = true
 
     var body: some View {
@@ -384,7 +394,7 @@ struct ShareableCardPreview: View {
                         case .verse(let record, let wallpaper):
                             ShareableVerseCardLayout(record: record, wallpaper: wallpaper, showsTaskCard: verseShareIncludesTask)
                         case .streak(let summary, let week):
-                            ShareableStreakCardLayout(summary: summary, week: week, palette: palette)
+                            ShareableStreakCardLayout(summary: summary, week: week)
                         }
                     }
                     .frame(width: w, height: h)
@@ -406,13 +416,13 @@ struct ShareableCardPreview: View {
 
 @MainActor
 enum ShareImageRenderer {
-    static func render(_ payload: ShareDrawerPayload, palette: AppThemePalette, verseShareIncludesTask: Bool = true) -> UIImage? {
+    static func render(_ payload: ShareDrawerPayload, verseShareIncludesTask: Bool = true) -> UIImage? {
         let content: AnyView = {
             switch payload {
             case .verse(let r, let wallpaper):
                 return AnyView(ShareableVerseCardLayout(record: r, wallpaper: wallpaper, showsTaskCard: verseShareIncludesTask))
             case .streak(let s, let w):
-                return AnyView(ShareableStreakCardLayout(summary: s, week: w, palette: palette))
+                return AnyView(ShareableStreakCardLayout(summary: s, week: w))
             }
         }()
 
@@ -446,7 +456,6 @@ struct ShareActivityView: UIViewControllerRepresentable {
 private struct SharePaletteButton: View {
     let title: String
     let systemImage: String
-    let palette: AppThemePalette
     var isPrimary = false
     let action: () -> Void
 
@@ -488,7 +497,6 @@ private struct SharePaletteButton: View {
 
 struct ShareDrawerSheet: View {
     let payload: ShareDrawerPayload
-    let palette: AppThemePalette
     /// Verse shares omit the task card when `false` (free tier).
     var verseShareIncludesTask: Bool = true
     @Environment(\.dismiss) private var dismiss
@@ -514,7 +522,7 @@ struct ShareDrawerSheet: View {
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 8)
 
-                    ShareableCardPreview(payload: payload, palette: palette, verseShareIncludesTask: verseShareIncludesTask)
+                    ShareableCardPreview(payload: payload, verseShareIncludesTask: verseShareIncludesTask)
                         .padding(.horizontal, 8)
                         .accessibilityElement(children: .combine)
                         .accessibilityLabel("Share preview")
@@ -535,7 +543,6 @@ struct ShareDrawerSheet: View {
                     SharePaletteButton(
                         title: "Share",
                         systemImage: "square.and.arrow.up",
-                        palette: palette,
                         isPrimary: true
                     ) {
                         guard renderedImage != nil else { return }
@@ -547,7 +554,6 @@ struct ShareDrawerSheet: View {
                     SharePaletteButton(
                         title: "Save to Photos",
                         systemImage: "arrow.down.circle.fill",
-                        palette: palette,
                         isPrimary: false
                     ) {
                         saveToPhotos()
@@ -575,7 +581,7 @@ struct ShareDrawerSheet: View {
         }
         .task(id: payload.id) {
             isRendering = true
-            renderedImage = ShareImageRenderer.render(payload, palette: palette, verseShareIncludesTask: verseShareIncludesTask)
+            renderedImage = ShareImageRenderer.render(payload, verseShareIncludesTask: verseShareIncludesTask)
             isRendering = false
         }
     }

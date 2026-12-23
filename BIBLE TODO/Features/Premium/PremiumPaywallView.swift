@@ -16,13 +16,10 @@ struct PremiumPaywallCore: View {
     @EnvironmentObject private var appState: AppState
 
     @Binding var selectedProductID: PremiumProductID
-    /// When `true`, used inside onboarding `ScrollView` (tighter horizontal padding handled by parent).
     var compact: Bool = false
-    /// Second CTA — **onboarding only**. Sheet paywall uses the navigation **Close** control instead.
     var showSkipButton: Bool = false
     var onSkip: (() -> Void)?
 
-    private var palette: AppThemePalette { appState.palette }
     private var horizontalPadding: CGFloat { compact ? 4 : 0 }
 
     var body: some View {
@@ -44,7 +41,7 @@ struct PremiumPaywallCore: View {
             if let feedback = subscription.restoreFeedback {
                 Text(feedback.userMessage)
                     .font(.footnote)
-                    .foregroundStyle(feedback.isPositive ? palette.accent : palette.secondaryText)
+                    .foregroundStyle(feedback.isPositive ? AppDesignTokens.accent : AppDesignTokens.sub)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -64,7 +61,7 @@ struct PremiumPaywallCore: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Start living the Bible every day with personalised plans")
                 .font(.title3.weight(.semibold))
-                .foregroundStyle(palette.primaryText)
+                .foregroundStyle(AppDesignTokens.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -91,25 +88,25 @@ struct PremiumPaywallCore: View {
                     if id == .annual {
                         Text("Best value")
                             .font(.caption2.weight(.bold))
-                            .foregroundStyle(palette.card)
+                            .foregroundStyle(.white)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
-                            .background(Capsule().fill(palette.accent))
+                            .background(Capsule().fill(AppDesignTokens.accent))
                     }
                 }
                 .frame(height: 22, alignment: .leading)
 
                 Text(id == .monthly ? "Monthly" : "Yearly")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(palette.primaryText)
+                    .foregroundStyle(AppDesignTokens.ink)
 
                 Text(displayPrice(storeProduct: storeProduct, skProduct: skProduct, id: id))
                     .font(.title3.weight(.bold))
-                    .foregroundStyle(palette.primaryText)
+                    .foregroundStyle(AppDesignTokens.ink)
 
                 Text(billingCaption(storeProduct: storeProduct, skProduct: skProduct, id: id))
                     .font(.caption)
-                    .foregroundStyle(palette.secondaryText)
+                    .foregroundStyle(AppDesignTokens.sub)
 
                 Spacer(minLength: 0)
             }
@@ -117,11 +114,11 @@ struct PremiumPaywallCore: View {
             .padding(14)
             .background(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(palette.card)
+                    .fill(AppDesignTokens.cardBg)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(selected ? palette.accent : palette.border.opacity(0.6), lineWidth: selected ? 2.5 : 1)
+                    .strokeBorder(selected ? AppDesignTokens.accent : AppDesignTokens.hairline, lineWidth: selected ? 2.5 : 1)
             )
             .buttonLabelHitRoundRect(cornerRadius: 16)
         }
@@ -154,7 +151,6 @@ struct PremiumPaywallCore: View {
         }
     }
 
-    /// Aligns with `SKProductPeriodUnit` / RevenueCat `SubscriptionPeriod.Unit` raw ordering.
     private static func storeKitPeriodUnitRaw(_ unit: Product.SubscriptionPeriod.Unit) -> Int {
         switch unit {
         case .day: return 0
@@ -165,7 +161,6 @@ struct PremiumPaywallCore: View {
         }
     }
 
-    /// `unitRaw`: day=0, week=1, month=2, year=3 (RevenueCat matches StoreKit here).
     private static func captionForSubscriptionPeriod(unitRaw: Int, value: Int) -> String {
         switch (unitRaw, value) {
         case (2, 1): return "Billed monthly"
@@ -181,7 +176,7 @@ struct PremiumPaywallCore: View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Premium helps you")
                 .font(.headline)
-                .foregroundStyle(palette.primaryText)
+                .foregroundStyle(AppDesignTokens.ink)
 
             Group {
                 featureLine("sparkles", "Personalised daily verses", "Guided actions rooted in Scripture.")
@@ -197,15 +192,15 @@ struct PremiumPaywallCore: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: symbol)
                 .font(.body.weight(.semibold))
-                .foregroundStyle(palette.accent)
+                .foregroundStyle(AppDesignTokens.accent)
                 .frame(width: 28, alignment: .center)
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(palette.primaryText)
+                    .foregroundStyle(AppDesignTokens.ink)
                 Text(subtitle)
                     .font(.caption)
-                    .foregroundStyle(palette.secondaryText)
+                    .foregroundStyle(AppDesignTokens.sub)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -215,10 +210,10 @@ struct PremiumPaywallCore: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Plus everything in the free plan")
                 .font(.headline)
-                .foregroundStyle(palette.primaryText)
-            Text("Read today’s verse, choose solid home backgrounds, and keep Bible Life open without subscribing.")
+                .foregroundStyle(AppDesignTokens.ink)
+            Text("Read today's verse, choose solid home backgrounds, and keep Bible Life open without subscribing.")
                 .font(.subheadline)
-                .foregroundStyle(palette.secondaryText)
+                .foregroundStyle(AppDesignTokens.sub)
         }
     }
 
@@ -234,7 +229,7 @@ struct PremiumPaywallCore: View {
                 } label: {
                     Text("Restore purchases")
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(palette.accent)
+                        .foregroundStyle(AppDesignTokens.accent)
                         .padding(.vertical, 10)
                         .padding(.horizontal, 8)
                         .buttonLabelHitRect()
@@ -246,7 +241,7 @@ struct PremiumPaywallCore: View {
 
             Text("Subscriptions renew automatically until cancelled in Settings. Trial eligibility is determined by Apple for your account.")
                 .font(.caption2)
-                .foregroundStyle(palette.secondaryText)
+                .foregroundStyle(AppDesignTokens.sub)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
@@ -275,7 +270,7 @@ struct PremiumPaywallCore: View {
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .fill(
                             LinearGradient(
-                                colors: [palette.headerAccent, palette.accent],
+                                colors: [AppDesignTokens.accent, AppDesignTokens.accentDeep],
                                 startPoint: .leading,
                                 endPoint: .trailing
                             )
@@ -290,15 +285,15 @@ struct PremiumPaywallCore: View {
                 Button(action: onSkip) {
                     Text("Skip")
                         .font(.headline)
-                        .foregroundStyle(palette.primaryText)
+                        .foregroundStyle(AppDesignTokens.ink)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
                         .background(
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .fill(palette.card)
+                                .fill(AppDesignTokens.cardBg)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                        .strokeBorder(palette.border.opacity(0.85), lineWidth: 1.2)
+                                        .strokeBorder(AppDesignTokens.hairline, lineWidth: 1.2)
                                 )
                         )
                         .buttonLabelHitRoundRect(cornerRadius: 16)
@@ -315,12 +310,9 @@ struct PremiumPaywallCore: View {
 /// Marketing + plan selection; purchase flows through RevenueCat.
 struct PremiumPaywallView: View {
     @EnvironmentObject private var subscription: SubscriptionManager
-    @EnvironmentObject private var appState: AppState
     @Environment(\.dismiss) private var dismiss
 
     @State private var selectedProductID: PremiumProductID = .annual
-
-    private var palette: AppThemePalette { appState.palette }
 
     var body: some View {
         NavigationStack {
@@ -334,7 +326,7 @@ struct PremiumPaywallView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 28)
             }
-            .background(palette.canvas.ignoresSafeArea())
+            .background(AppDesignTokens.bgCenter.ignoresSafeArea())
             .navigationTitle("Premium")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -356,7 +348,7 @@ struct PremiumPaywallView: View {
 }
 
 #Preview("Paywall core (onboarding)") {
-    AppStatePreviewRoot { appState, _ in
+    AppStatePreviewRoot { _, _ in
         ScrollView {
             PremiumPaywallCore(
                 selectedProductID: .constant(.annual),
@@ -366,6 +358,6 @@ struct PremiumPaywallView: View {
             )
             .padding()
         }
-        .background(appState.palette.canvas.ignoresSafeArea())
+        .background(AppDesignTokens.bgCenter.ignoresSafeArea())
     }
 }

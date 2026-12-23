@@ -1,8 +1,5 @@
 import SwiftUI
 
-private let detailTaskAccent = Color(red: 0.16, green: 0.58, blue: 0.36)
-private let detailTaskAccentSoft = Color(red: 0.16, green: 0.58, blue: 0.36).opacity(0.18)
-
 struct DailyRecordDetailView: View {
     @EnvironmentObject private var appState: AppState
     let record: DailyRecord
@@ -45,8 +42,8 @@ struct DailyRecordDetailView: View {
                         isInteractive: false,
                         primaryText: fg.primary,
                         secondaryText: fg.secondary,
-                        accent: detailTaskAccent,
-                        accentSoft: detailTaskAccentSoft,
+                        accent: AppDesignTokens.accent,
+                        accentSoft: AppDesignTokens.accentSoft,
                         onPress: {},
                         onRelease: {}
                     )

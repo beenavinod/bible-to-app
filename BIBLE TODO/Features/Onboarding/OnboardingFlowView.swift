@@ -1,5 +1,67 @@
 import SwiftUI
 
+// MARK: - Project Ray Design Tokens (Onboarding)
+
+/// Design tokens from the Project Ray warm-cream design system.
+/// Uses the "dawn" time-of-day palette (terracotta-apricot accent) as the fixed onboarding theme.
+enum OnboardingTokens {
+    // MARK: Text Colors
+    static let ink = Color(red: 0.102, green: 0.094, blue: 0.075)           // #1A1813
+    static let inkSoft = Color(red: 0.227, green: 0.208, blue: 0.169)       // #3A352B
+    static let sub = Color(red: 0.541, green: 0.514, blue: 0.467)           // #8A8377
+    static let subFaint = Color(red: 0.706, green: 0.682, blue: 0.635)      // #B4AEA2
+
+    // MARK: Surface Colors
+    static let cardBg = Color(red: 0.988, green: 0.984, blue: 0.969)        // #FCFBF7
+    static let cardBorder = Color(red: 0.102, green: 0.094, blue: 0.075).opacity(0.05)
+    static let trackBg = Color(red: 0.102, green: 0.094, blue: 0.075).opacity(0.07)
+
+    // MARK: Dawn Accent (Terracotta-Apricot — sunrise hope)
+    static let accent = Color(red: 0.835, green: 0.541, blue: 0.388)        // #D58A63
+    static let accentDeep = Color(red: 0.761, green: 0.451, blue: 0.298)    // #C2734C
+    static let accentSoft = Color(red: 0.957, green: 0.878, blue: 0.824)    // #F4E0D2
+    static let accentRing = Color(red: 0.835, green: 0.541, blue: 0.388).opacity(0.18)
+
+    // MARK: Motif Gradient (for orb/decorative elements)
+    static let motifStart = Color(red: 0.965, green: 0.851, blue: 0.722)    // #F6D9B8
+    static let motifMid = Color(red: 0.914, green: 0.659, blue: 0.494)      // #E9A87E
+    static let motifEnd = Color(red: 0.851, green: 0.557, blue: 0.627)      // #D98EA0
+
+    // MARK: Background Gradient (dawn)
+    static let bgCenter = Color(red: 0.984, green: 0.922, blue: 0.878)      // #FBEBE0
+    static let bgMid = Color(red: 0.973, green: 0.929, blue: 0.890)         // #F8EDE3
+    static let bgEdge = Color(red: 0.957, green: 0.933, blue: 0.886)        // #F4EEE2
+
+    // MARK: Fonts
+    // PostScript names from the bundled .ttf files:
+    //   Newsreader-Regular, Newsreader-Italic, Newsreader-Medium, Newsreader-MediumItalic
+    static let serifFamily = "Newsreader"
+
+    /// Medium-weight serif for headlines / display text.
+    static func display(size: CGFloat) -> Font {
+        .custom("Newsreader-Medium", size: size)
+    }
+
+    /// Medium-italic serif for display emphasis.
+    static func displayItalic(size: CGFloat) -> Font {
+        .custom("Newsreader-MediumItalic", size: size)
+    }
+
+    /// Regular-italic serif for quotes, taglines, footers.
+    static func serifItalic(size: CGFloat) -> Font {
+        .custom("Newsreader-Italic", size: size)
+    }
+
+    /// Regular-weight serif for body/verse text.
+    static func serifRegular(size: CGFloat) -> Font {
+        .custom("Newsreader-Regular", size: size)
+    }
+
+    // MARK: Shadows
+    static let cardShadow1 = Color(red: 0.102, green: 0.094, blue: 0.075).opacity(0.03)
+    static let cardShadow2 = Color(red: 0.102, green: 0.094, blue: 0.075).opacity(0.28)
+}
+
 struct OnboardingFlowView: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var subscription: SubscriptionManager
@@ -18,7 +80,6 @@ struct OnboardingFlowView: View {
 
     var body: some View {
         ZStack {
-            AppBackgroundView(background: .plain)
             OnboardingBackdrop()
 
             VStack(spacing: 0) {
@@ -41,7 +102,6 @@ struct OnboardingFlowView: View {
         .fullScreenCover(isPresented: $showBadgeUnlocked) {
             BadgeUnlockedSheet(
                 achievement: firstStepBadge,
-                palette: appState.palette,
                 onContinue: {
                     showBadgeUnlocked = false
                     withAnimation(.spring(response: 0.45, dampingFraction: 0.88)) {
@@ -82,40 +142,48 @@ struct OnboardingFlowView: View {
     }
 
     private var progressHeader: some View {
-        VStack(spacing: 10) {
-            HStack {
+        VStack(spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
                 Text("Live the Word")
-                    .font(.system(.title3, design: .serif, weight: .regular))
-                    .foregroundStyle(appState.palette.primaryText.opacity(0.86))
+                    .font(OnboardingTokens.serifRegular(size: 21))
+                    .tracking(-0.2)
+                    .foregroundStyle(OnboardingTokens.ink)
 
                 Spacer()
 
-                Text("\(currentStep + 1)/\(totalSteps)")
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(appState.palette.secondaryText)
+                HStack(spacing: 0) {
+                    Text("\(currentStep + 1)")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(OnboardingTokens.sub)
+                    Text("/\(totalSteps)")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(OnboardingTokens.sub.opacity(0.55))
+                }
+                .tracking(0.3)
             }
 
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {
                     Capsule()
-                        .fill(appState.palette.border.opacity(0.35))
+                        .fill(OnboardingTokens.trackBg)
 
                     Capsule()
                         .fill(
                             LinearGradient(
-                                colors: [appState.palette.headerAccent, appState.palette.accent],
+                                colors: [OnboardingTokens.accent, OnboardingTokens.accentDeep],
                                 startPoint: .leading,
                                 endPoint: .trailing
                             )
                         )
-                        .frame(width: geometry.size.width * progressValue)
+                        .frame(width: max(geometry.size.width * progressValue, geometry.size.height))
+                        .animation(.easeOut(duration: 0.5), value: progressValue)
                 }
             }
-            .frame(height: 7)
+            .frame(height: 5)
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, 26)
         .padding(.top, 16)
-        .padding(.bottom, currentStep == 30 ? 4 : 12)
+        .padding(.bottom, currentStep == 30 ? 4 : 8)
     }
 
     private var progressValue: CGFloat {
@@ -139,9 +207,9 @@ struct OnboardingFlowView: View {
                 card: {
                     OnboardingHeroCard {
                         Text("Thanks for trusting us on your journey towards God!! Let's try to understand your life a little bit better.")
-                            .font(.title3.weight(.medium))
+                            .font(.system(size: 16.5, weight: .medium))
                             .multilineTextAlignment(.center)
-                            .foregroundStyle(appState.palette.primaryText)
+                            .foregroundStyle(OnboardingTokens.ink)
                             .lineSpacing(4)
                     }
                 },
@@ -167,16 +235,16 @@ struct OnboardingFlowView: View {
                     VStack(spacing: 20) {
                         OnboardingHeroCard {
                             Text("You've read the Bible\nyou've understood\n\nBut somehow,\nit still feels like something is missing.\n\nLike you could be doing more.\nLiving it more.")
-                                .font(.title3.weight(.medium))
+                                .font(.system(size: 16.5, weight: .medium))
                                 .multilineTextAlignment(.center)
-                                .foregroundStyle(appState.palette.primaryText)
+                                .foregroundStyle(OnboardingTokens.ink)
                                 .lineSpacing(4)
                         }
 
                         OnboardingQuoteCard(
                             quote: "\"Do not merely listen to the word… and so deceive yourselves. Do what it says.\"",
                             reference: "James 1:22",
-                            palette: appState.palette
+
                         )
                     }
                 },
@@ -192,19 +260,18 @@ struct OnboardingFlowView: View {
                 card: {
                     OnboardingHeroCard {
                         Text("Live the Word helps you live the Word of God.")
-                            .font(.title2.weight(.semibold))
+                            .font(OnboardingTokens.serifRegular(size: 24))
                             .multilineTextAlignment(.center)
-                            .foregroundStyle(appState.palette.primaryText)
+                            .foregroundStyle(OnboardingTokens.ink)
 
                         Text("One small action a day based on bible verses…\ncan change who you become.")
-                            .font(.title3.weight(.medium))
+                            .font(.system(size: 16.5, weight: .medium))
                             .multilineTextAlignment(.center)
-                            .foregroundStyle(appState.palette.secondaryText)
+                            .foregroundStyle(OnboardingTokens.sub)
 
                         Text("Every good deed is a step closer to God.")
-                            .font(.system(.body, design: .serif, weight: .regular))
-                            .italic()
-                            .foregroundStyle(appState.palette.secondaryText)
+                            .font(OnboardingTokens.serifItalic(size: 17))
+                            .foregroundStyle(OnboardingTokens.sub)
                     }
                 },
                 footer: nil,
@@ -266,17 +333,17 @@ struct OnboardingFlowView: View {
                 card: {
                     OnboardingHeroCard {
                         Text("It wasn't just meant to be read.")
-                            .font(.title2.weight(.medium))
-                            .foregroundStyle(appState.palette.primaryText)
+                            .font(OnboardingTokens.display(size: 22))
+                            .foregroundStyle(OnboardingTokens.ink)
 
                         Text("It was meant to be lived—")
-                            .font(.system(.title, design: .serif, weight: .semibold))
-                            .foregroundStyle(appState.palette.primaryText)
+                            .font(OnboardingTokens.display(size: 26))
+                            .foregroundStyle(OnboardingTokens.ink)
 
                         Text("every day.\nin your actions,\nin your decisions,\nin your life.")
-                            .font(.title2.weight(.regular))
+                            .font(.system(size: 20, weight: .regular))
                             .multilineTextAlignment(.center)
-                            .foregroundStyle(appState.palette.secondaryText)
+                            .foregroundStyle(OnboardingTokens.sub)
                     }
                 },
                 footer: nil,
@@ -291,25 +358,24 @@ struct OnboardingFlowView: View {
                 card: {
                     OnboardingHeroCard {
                         Text("Faith is trainable! If you have the right guidance")
-                            .font(.title2.weight(.semibold))
+                            .font(OnboardingTokens.serifRegular(size: 24))
                             .multilineTextAlignment(.center)
-                            .foregroundStyle(appState.palette.primaryText)
+                            .foregroundStyle(OnboardingTokens.ink)
 
                         Text("You practice it everyday and it comes naturally to you")
-                            .font(.title3.weight(.medium))
+                            .font(.system(size: 16.5, weight: .medium))
                             .multilineTextAlignment(.center)
-                            .foregroundStyle(appState.palette.secondaryText)
+                            .foregroundStyle(OnboardingTokens.sub)
 
                         Text("Life changes\nwhen you act,\nnot just understand.")
-                            .font(.title2.weight(.semibold))
+                            .font(OnboardingTokens.serifRegular(size: 24))
                             .multilineTextAlignment(.center)
-                            .foregroundStyle(appState.palette.primaryText)
+                            .foregroundStyle(OnboardingTokens.ink)
 
                         Text("Faith isn't just something you feel. It's something you live - daily.")
-                            .font(.system(.body, design: .serif, weight: .regular))
-                            .italic()
+                            .font(OnboardingTokens.serifItalic(size: 17))
                             .multilineTextAlignment(.center)
-                            .foregroundStyle(appState.palette.secondaryText)
+                            .foregroundStyle(OnboardingTokens.sub)
                     }
                 },
                 footer: nil,
@@ -333,18 +399,18 @@ struct OnboardingFlowView: View {
                 card: {
                     OnboardingHeroCard {
                         Text("But here's the problem…")
-                            .font(.title2.weight(.medium))
-                            .foregroundStyle(appState.palette.primaryText)
+                            .font(OnboardingTokens.display(size: 22))
+                            .foregroundStyle(OnboardingTokens.ink)
 
                         Text("Most people don't know\nhow to actually live it.")
-                            .font(.system(.title2, design: .serif, weight: .semibold))
+                            .font(OnboardingTokens.display(size: 24))
                             .multilineTextAlignment(.center)
-                            .foregroundStyle(appState.palette.primaryText)
+                            .foregroundStyle(OnboardingTokens.ink)
 
                         Text("So it stays as an intention -\nnot action.")
-                            .font(.title3.weight(.medium))
+                            .font(.system(size: 16.5, weight: .medium))
                             .multilineTextAlignment(.center)
-                            .foregroundStyle(appState.palette.secondaryText)
+                            .foregroundStyle(OnboardingTokens.sub)
                     }
                 },
                 footer: nil,
@@ -372,13 +438,13 @@ struct OnboardingFlowView: View {
                 card: {
                     OnboardingHeroCard(alignment: .leading) {
                         Text("Simple actions.")
-                            .font(.title2.weight(.semibold))
-                            .foregroundStyle(appState.palette.primaryText)
+                            .font(OnboardingTokens.serifRegular(size: 24))
+                            .foregroundStyle(OnboardingTokens.ink)
                             .frame(maxWidth: .infinity, alignment: .leading)
 
                         Text("That help you:")
-                            .font(.headline)
-                            .foregroundStyle(appState.palette.secondaryText)
+                            .font(.system(size: 16.5, weight: .medium))
+                            .foregroundStyle(OnboardingTokens.sub)
                             .frame(maxWidth: .infinity, alignment: .leading)
 
                         VStack(alignment: .leading, spacing: 10) {
@@ -386,8 +452,8 @@ struct OnboardingFlowView: View {
                             Text("• Become a better person")
                             Text("• Live with intention")
                         }
-                        .font(.title3.weight(.medium))
-                        .foregroundStyle(appState.palette.primaryText)
+                        .font(.system(size: 16.5, weight: .medium))
+                        .foregroundStyle(OnboardingTokens.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 },
@@ -409,7 +475,6 @@ struct OnboardingFlowView: View {
                             "Apply it in your day",
                             "Build your streak"
                         ],
-                        palette: appState.palette,
                         symbols: ["book.closed", "sparkles", "target", "flame"]
                     )
                 },
@@ -434,13 +499,13 @@ struct OnboardingFlowView: View {
                 card: {
                     OnboardingHeroCard {
                         Text("Got it.")
-                            .font(.system(.title, design: .serif, weight: .semibold))
-                            .foregroundStyle(appState.palette.primaryText)
+                            .font(OnboardingTokens.display(size: 26))
+                            .foregroundStyle(OnboardingTokens.ink)
 
                         Text("We'll guide you in a way\nthat feels natural to your journey.")
-                            .font(.title2.weight(.medium))
+                            .font(OnboardingTokens.display(size: 22))
                             .multilineTextAlignment(.center)
-                            .foregroundStyle(appState.palette.secondaryText)
+                            .foregroundStyle(OnboardingTokens.sub)
                     }
                 },
                 footer: nil,
@@ -463,18 +528,18 @@ struct OnboardingFlowView: View {
                 introCard: {
                     AnyView(OnboardingHeroCard {
                         Text("This isn't about reading more.")
-                            .font(.subheadline)
-                            .foregroundStyle(appState.palette.secondaryText)
+                            .font(.system(size: 14, weight: .regular))
+                            .foregroundStyle(OnboardingTokens.sub)
 
                         Text("Transform into someone\nwho lives the Word.")
-                            .font(.system(.title2, design: .serif, weight: .semibold))
+                            .font(OnboardingTokens.display(size: 24))
                             .multilineTextAlignment(.center)
-                            .foregroundStyle(appState.palette.primaryText)
+                            .foregroundStyle(OnboardingTokens.ink)
 
                         Text("Can you show up for 2 minutes daily to live it?")
-                            .font(.title3.weight(.medium))
+                            .font(.system(size: 16.5, weight: .medium))
                             .multilineTextAlignment(.center)
-                            .foregroundStyle(appState.palette.primaryText)
+                            .foregroundStyle(OnboardingTokens.ink)
                     })
                 },
                 options: ["Yes - I commit to this", "I'll show up when I can"],
@@ -489,17 +554,17 @@ struct OnboardingFlowView: View {
                 card: {
                     OnboardingHeroCard {
                         Text("It's not about doing more -")
-                            .font(.title2.weight(.regular))
-                            .foregroundStyle(appState.palette.primaryText)
+                            .font(.system(size: 20, weight: .regular))
+                            .foregroundStyle(OnboardingTokens.ink)
 
                         Text("It's about showing up daily.")
-                            .font(.title2.weight(.bold))
-                            .foregroundStyle(appState.palette.primaryText)
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundStyle(OnboardingTokens.ink)
 
                         Text("A quick daily reminder\nhelps you stay on track.")
-                            .font(.title3.weight(.medium))
+                            .font(.system(size: 16.5, weight: .medium))
                             .multilineTextAlignment(.center)
-                            .foregroundStyle(appState.palette.secondaryText)
+                            .foregroundStyle(OnboardingTokens.sub)
                     }
                 },
                 footer: nil,
@@ -515,14 +580,14 @@ struct OnboardingFlowView: View {
                 card: {
                     OnboardingHeroCard {
                         Text("Thanks for trusting us on your journey towards God")
-                            .font(.title3.weight(.medium))
+                            .font(.system(size: 16.5, weight: .medium))
                             .multilineTextAlignment(.center)
-                            .foregroundStyle(appState.palette.secondaryText)
+                            .foregroundStyle(OnboardingTokens.sub)
 
                         Text("You've already taken a step\nmost people don't.\n\nAnd that's where\nreal change begins.")
-                            .font(.title2.weight(.medium))
+                            .font(OnboardingTokens.display(size: 22))
                             .multilineTextAlignment(.center)
-                            .foregroundStyle(appState.palette.primaryText)
+                            .foregroundStyle(OnboardingTokens.ink)
                             .lineSpacing(4)
                     }
                 },
@@ -540,8 +605,8 @@ struct OnboardingFlowView: View {
                 card: {
                     VStack(alignment: .leading, spacing: 18) {
                         Text("This is a simple, structured path\nto grow closer to God -\nBy living it—\none small action at a time.")
-                            .font(.title3.weight(.medium))
-                            .foregroundStyle(appState.palette.secondaryText)
+                            .font(.system(size: 16.5, weight: .medium))
+                            .foregroundStyle(OnboardingTokens.sub)
                             .frame(maxWidth: .infinity, alignment: .leading)
 
                         OnboardingInfoListCard(
@@ -552,13 +617,14 @@ struct OnboardingFlowView: View {
                                 "Streak system for consistency",
                                 "Real-life transformation"
                             ],
-                            palette: appState.palette
+
                         )
                     }
                 },
                 footer: nil,
                 buttonTitle: "Start My Journey",
-                topIcon: "sparkles"
+                topIcon: "sparkles",
+                centerTitle: true
             )
         case 26: // 27 — First step ready
             messageScreen(
@@ -567,10 +633,11 @@ struct OnboardingFlowView: View {
                 title: "Your first step is ready.",
                 subtitle: nil,
                 card: {
-                    OnboardingIconMoment(symbol: "target", palette: appState.palette)
+                    OnboardingIconMoment(symbol: "target")
                 },
                 footer: nil,
-                buttonTitle: "Start My First Task"
+                buttonTitle: "Start My First Task",
+                centerTitle: true
             )
         case 27: // Day 1 first task (canonical: same DB task all users get as completed after onboarding)
             firstTaskScreen(stepKey: step)
@@ -596,21 +663,22 @@ struct OnboardingFlowView: View {
                 VStack(spacing: 18) {
                     OnboardingHeroCard {
                         Text("That feeling...\nisn't guilt.\n\nIt's a reminder\nthat you're meant for more.")
-                            .font(.title2.weight(.medium))
+                            .font(OnboardingTokens.display(size: 22))
                             .multilineTextAlignment(.center)
-                            .foregroundStyle(appState.palette.primaryText)
+                            .foregroundStyle(OnboardingTokens.ink)
                             .lineSpacing(4)
                     }
 
                     OnboardingQuoteCard(
                         quote: "Even Apostle Paul struggled with doing what's right.",
                         reference: nil,
-                        palette: appState.palette
+
                     )
                 }
             },
             footer: nil,
-            buttonTitle: "Continue"
+            buttonTitle: "Continue",
+            centerTitle: true
         )
     }
 
@@ -667,7 +735,7 @@ struct OnboardingFlowView: View {
             introCard: introCard,
             options: options,
             selectedOption: selections[selectionKey],
-            palette: appState.palette
+
         ) { option in
             select(option, key: selectionKey, completesFlow: completesFlow)
         }
@@ -686,7 +754,6 @@ struct OnboardingFlowView: View {
             subtitle: subtitle,
             options: options,
             selectedOptions: multiSelections[selectionKey] ?? [],
-            palette: appState.palette,
             onToggle: { option in
                 var set = multiSelections[selectionKey] ?? []
                 if set.contains(option) {
@@ -713,7 +780,7 @@ struct OnboardingFlowView: View {
             showsFooterContinue: true,
             titleFont: nil,
             topScrollSpacer: nil,
-            palette: appState.palette,
+            centerTitle: false,
             card: {
                 AnyView(
                     OnboardingTaskPreviewCard(
@@ -721,7 +788,7 @@ struct OnboardingFlowView: View {
                         reference: FirstOnboardingTask.verseReference,
                         bulletTitle: "Task:",
                         bullets: [FirstOnboardingTask.taskDescription],
-                        palette: appState.palette
+
                     )
                 )
             },
@@ -754,7 +821,7 @@ struct OnboardingFlowView: View {
             buttonIcon: nil,
             topIcon: nil,
             showsFooterContinue: false,
-            titleFont: .system(.title, design: .serif, weight: .semibold),
+            titleFont: OnboardingTokens.display(size: 36),
             topScrollSpacer: 10
         )
     }
@@ -771,7 +838,8 @@ struct OnboardingFlowView: View {
         topIcon: String? = nil,
         showsFooterContinue: Bool = true,
         titleFont: Font? = nil,
-        topScrollSpacer: CGFloat? = nil
+        topScrollSpacer: CGFloat? = nil,
+        centerTitle: Bool = false
     ) -> some View {
         OnboardingMessageScreen(
             stepKey: stepKey,
@@ -785,7 +853,7 @@ struct OnboardingFlowView: View {
             showsFooterContinue: showsFooterContinue,
             titleFont: titleFont,
             topScrollSpacer: topScrollSpacer,
-            palette: appState.palette,
+            centerTitle: centerTitle,
             card: { AnyView(card()) },
             onContinue: advance
         )
@@ -794,7 +862,6 @@ struct OnboardingFlowView: View {
     private func nameScreen(stepKey: Int) -> some View {
         OnboardingNameScreen(
             stepKey: stepKey,
-            palette: appState.palette,
             name: $draftName,
             onContinue: advance
         )
@@ -803,7 +870,6 @@ struct OnboardingFlowView: View {
     private func loadingScreen(stepKey: Int) -> some View {
         OnboardingLoadingScreen(
             stepKey: stepKey,
-            palette: appState.palette,
             items: [
                 "Understanding your spiritual goals",
                 "Aligning your journey with God's Word",
@@ -818,7 +884,6 @@ struct OnboardingFlowView: View {
     private func celebrationScreen(stepKey: Int) -> some View {
         OnboardingCelebrationScreen(
             stepKey: stepKey,
-            palette: appState.palette,
             onContinue: advance
         )
     }
@@ -826,7 +891,6 @@ struct OnboardingFlowView: View {
     private func splashScreen(stepKey: Int) -> some View {
         OnboardingSplashScreen(
             stepKey: stepKey,
-            palette: appState.palette,
             onFinished: advance
         )
     }
@@ -834,7 +898,6 @@ struct OnboardingFlowView: View {
     private func authScreen(stepKey: Int) -> some View {
         OnboardingAuthScreen(
             stepKey: stepKey,
-            palette: appState.palette,
             onContinue: advance
         )
     }
@@ -842,27 +905,18 @@ struct OnboardingFlowView: View {
 
 private struct OnboardingBackdrop: View {
     var body: some View {
-        ZStack {
+        GeometryReader { geo in
             RadialGradient(
-                colors: [.white.opacity(0.65), .clear],
-                center: .topLeading,
-                startRadius: 10,
-                endRadius: 320
+                colors: [
+                    OnboardingTokens.bgCenter,
+                    OnboardingTokens.bgMid,
+                    OnboardingTokens.bgEdge
+                ],
+                center: UnitPoint(x: 0.5, y: -0.1),
+                startRadius: 0,
+                endRadius: geo.size.height * 0.8
             )
             .ignoresSafeArea()
-
-            Circle()
-                .fill(Color.white.opacity(0.28))
-                .frame(width: 220, height: 220)
-                .blur(radius: 32)
-                .offset(x: 140, y: -260)
-
-            RoundedRectangle(cornerRadius: 46, style: .continuous)
-                .fill(Color.white.opacity(0.16))
-                .frame(width: 210, height: 210)
-                .rotationEffect(.degrees(12))
-                .blur(radius: 12)
-                .offset(x: -180, y: 320)
         }
         .allowsHitTesting(false)
     }
@@ -875,7 +929,6 @@ private struct OnboardingChoiceScreen: View {
     let introCard: (() -> AnyView)?
     let options: [String]
     let selectedOption: String?
-    let palette: AppThemePalette
     let onSelect: (String) -> Void
 
     @State private var showHeader = false
@@ -893,55 +946,40 @@ private struct OnboardingChoiceScreen: View {
                 }
 
                 if title != nil || subtitle != nil {
-                    CardContainer(palette: palette) {
-                        VStack(alignment: .leading, spacing: 16) {
-                            if let title {
-                                Text(title)
-                                    .font(.system(.title2, design: .serif, weight: .semibold))
-                                    .foregroundStyle(palette.primaryText)
-                            }
+                    VStack(alignment: .leading, spacing: 14) {
+                        if let title {
+                            Text(title)
+                                .font(OnboardingTokens.display(size: 32))
+                                .tracking(-0.6)
+                                .foregroundStyle(OnboardingTokens.ink)
+                        }
 
-                            if let subtitle {
-                                Text(subtitle)
-                                    .font(.title3.weight(.medium))
-                                    .foregroundStyle(palette.secondaryText)
-                                    .lineSpacing(4)
-                            }
-
-                            VStack(spacing: 12) {
-                                ForEach(Array(options.enumerated()), id: \.offset) { index, option in
-                                    OnboardingOptionButton(
-                                        title: option,
-                                        isSelected: selectedOption == option,
-                                        palette: palette,
-                                        action: { onSelect(option) }
-                                    )
-                                    .opacity(visibleOptions > index ? 1 : 0)
-                                    .offset(y: visibleOptions > index ? 0 : 14)
-                                }
-                            }
+                        if let subtitle {
+                            Text(subtitle)
+                                .font(.system(size: 17, weight: .regular))
+                                .foregroundStyle(OnboardingTokens.sub)
+                                .lineSpacing(4)
                         }
                     }
                     .opacity(showHeader ? 1 : 0)
                     .offset(y: showHeader ? 0 : 22)
-                } else {
-                    VStack(spacing: 12) {
-                        ForEach(Array(options.enumerated()), id: \.offset) { index, option in
-                            OnboardingOptionButton(
-                                title: option,
-                                isSelected: selectedOption == option,
-                                palette: palette,
-                                action: { onSelect(option) }
-                            )
-                            .opacity(visibleOptions > index ? 1 : 0)
-                            .offset(y: visibleOptions > index ? 0 : 14)
-                        }
+                }
+
+                VStack(spacing: 12) {
+                    ForEach(Array(options.enumerated()), id: \.offset) { index, option in
+                        OnboardingOptionButton(
+                            title: option,
+                            isSelected: selectedOption == option,
+                            action: { onSelect(option) }
+                        )
+                        .opacity(visibleOptions > index ? 1 : 0)
+                        .offset(y: visibleOptions > index ? 0 : 14)
                     }
                 }
 
                 Spacer(minLength: 36)
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 26)
             .padding(.bottom, 32)
             .frame(maxWidth: .infinity)
         }
@@ -967,7 +1005,6 @@ private struct OnboardingMultiSelectScreen: View {
     let subtitle: String?
     let options: [String]
     let selectedOptions: Set<String>
-    let palette: AppThemePalette
     let onToggle: (String) -> Void
     let onContinue: () -> Void
 
@@ -980,50 +1017,47 @@ private struct OnboardingMultiSelectScreen: View {
                 Spacer(minLength: 24)
 
                 if title != nil || subtitle != nil {
-                    CardContainer(palette: palette) {
-                        VStack(alignment: .leading, spacing: 16) {
-                            if let title {
-                                Text(title)
-                                    .font(.system(.title2, design: .serif, weight: .semibold))
-                                    .foregroundStyle(palette.primaryText)
-                            }
+                    VStack(alignment: .leading, spacing: 14) {
+                        if let title {
+                            Text(title)
+                                .font(OnboardingTokens.display(size: 32))
+                                .tracking(-0.6)
+                                .foregroundStyle(OnboardingTokens.ink)
+                        }
 
-                            if let subtitle {
-                                Text(subtitle)
-                                    .font(.title3.weight(.medium))
-                                    .foregroundStyle(palette.secondaryText)
-                                    .lineSpacing(4)
-                            }
-
-                            VStack(spacing: 12) {
-                                ForEach(Array(options.enumerated()), id: \.offset) { index, option in
-                                    OnboardingOptionButton(
-                                        title: option,
-                                        isSelected: selectedOptions.contains(option),
-                                        palette: palette,
-                                        action: { onToggle(option) }
-                                    )
-                                    .opacity(visibleOptions > index ? 1 : 0)
-                                    .offset(y: visibleOptions > index ? 0 : 14)
-                                }
-                            }
+                        if let subtitle {
+                            Text(subtitle)
+                                .font(.system(size: 17, weight: .regular))
+                                .foregroundStyle(OnboardingTokens.sub)
+                                .lineSpacing(4)
                         }
                     }
                     .opacity(showHeader ? 1 : 0)
                     .offset(y: showHeader ? 0 : 22)
                 }
 
+                VStack(spacing: 12) {
+                    ForEach(Array(options.enumerated()), id: \.offset) { index, option in
+                        OnboardingOptionButton(
+                            title: option,
+                            isSelected: selectedOptions.contains(option),
+                            action: { onToggle(option) }
+                        )
+                        .opacity(visibleOptions > index ? 1 : 0)
+                        .offset(y: visibleOptions > index ? 0 : 14)
+                    }
+                }
+
                 OnboardingPrimaryButton(
                     title: "Continue",
                     systemImage: nil,
-                    palette: palette,
                     action: onContinue
                 )
                 .opacity(showHeader ? 1 : 0)
 
                 Spacer(minLength: 36)
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 26)
             .padding(.bottom, 32)
             .frame(maxWidth: .infinity)
         }
@@ -1058,7 +1092,8 @@ private struct OnboardingMessageScreen: View {
     let titleFont: Font?
     /// When set, reduces the top inset below the onboarding progress bar.
     let topScrollSpacer: CGFloat?
-    let palette: AppThemePalette
+    /// When `true`, title/subtitle/eyebrow are centered instead of leading-aligned.
+    let centerTitle: Bool
     let card: () -> AnyView
     let onContinue: () -> Void
 
@@ -1066,75 +1101,78 @@ private struct OnboardingMessageScreen: View {
 
     private var resolvedTopSpacer: CGFloat { topScrollSpacer ?? 36 }
 
-    private var resolvedTitleFont: Font {
-        titleFont ?? .system(.largeTitle, design: .serif, weight: .semibold)
-    }
-
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 22) {
-                Spacer(minLength: resolvedTopSpacer)
+        VStack(spacing: 0) {
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 22) {
+                    Spacer(minLength: resolvedTopSpacer)
 
-                if let topIcon {
-                    OnboardingIconMoment(symbol: topIcon, palette: palette)
-                        .opacity(revealCount > 0 ? 1 : 0)
-                        .scaleEffect(revealCount > 0 ? 1 : 0.82)
-                }
-
-                VStack(spacing: 10) {
-                    if let eyebrow {
-                        Text(eyebrow)
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(palette.secondaryText)
+                    if let topIcon {
+                        OnboardingIconMoment(symbol: topIcon)
+                            .frame(maxWidth: .infinity)
+                            .opacity(revealCount > 0 ? 1 : 0)
+                            .scaleEffect(revealCount > 0 ? 1 : 0.82)
                     }
 
-                    if let title {
-                        Text(title)
-                            .font(resolvedTitleFont)
+                    VStack(alignment: centerTitle ? .center : .leading, spacing: 10) {
+                        if let eyebrow {
+                            Text(eyebrow.uppercased())
+                                .font(.system(size: 12.5, weight: .medium))
+                                .tracking(2.2)
+                                .foregroundStyle(OnboardingTokens.accentDeep)
+                        }
+
+                        if let title {
+                            Text(title)
+                                .font(titleFont ?? OnboardingTokens.display(size: 34))
+                                .tracking(-0.7)
+                                .multilineTextAlignment(centerTitle ? .center : .leading)
+                                .foregroundStyle(OnboardingTokens.ink)
+                        }
+
+                        if let subtitle {
+                            Text(subtitle)
+                                .font(.system(size: 16.5, weight: .regular))
+                                .multilineTextAlignment(centerTitle ? .center : .leading)
+                                .foregroundStyle(OnboardingTokens.sub)
+                                .lineSpacing(4)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: centerTitle ? .center : .leading)
+                    .opacity(revealCount > 0 ? 1 : 0)
+                    .offset(y: revealCount > 0 ? 0 : 20)
+
+                    card()
+                        .opacity(revealCount > 1 ? 1 : 0)
+                        .offset(y: revealCount > 1 ? 0 : 24)
+
+                    if let footer {
+                        Text(footer)
+                            .font(OnboardingTokens.serifItalic(size: 18))
                             .multilineTextAlignment(.center)
-                            .foregroundStyle(palette.primaryText)
+                            .foregroundStyle(OnboardingTokens.sub)
+                            .frame(maxWidth: .infinity)
+                            .opacity(revealCount > 2 ? 1 : 0)
+                            .offset(y: revealCount > 2 ? 0 : 16)
                     }
 
-                    if let subtitle {
-                        Text(subtitle)
-                            .font(.title3.weight(.medium))
-                            .multilineTextAlignment(.center)
-                            .foregroundStyle(palette.secondaryText)
-                    }
+                    Spacer(minLength: showsFooterContinue ? 12 : 34)
                 }
-                .opacity(revealCount > 0 ? 1 : 0)
-                .offset(y: revealCount > 0 ? 0 : 20)
-
-                card()
-                    .opacity(revealCount > 1 ? 1 : 0)
-                    .offset(y: revealCount > 1 ? 0 : 24)
-
-                if let footer {
-                    Text(footer)
-                        .font(.system(.body, design: .serif, weight: .regular))
-                        .italic()
-                        .multilineTextAlignment(.center)
-                        .foregroundStyle(palette.secondaryText)
-                        .opacity(revealCount > 2 ? 1 : 0)
-                        .offset(y: revealCount > 2 ? 0 : 16)
-                }
-
-                if showsFooterContinue {
-                    OnboardingPrimaryButton(
-                        title: buttonTitle,
-                        systemImage: buttonIcon,
-                        palette: palette,
-                        action: onContinue
-                    )
-                    .opacity(revealCount > 2 ? 1 : 0)
-                    .offset(y: revealCount > 2 ? 0 : 20)
-                }
-
-                Spacer(minLength: 34)
+                .padding(.horizontal, 26)
+                .frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 30)
-            .frame(maxWidth: .infinity)
+
+            if showsFooterContinue {
+                OnboardingPrimaryButton(
+                    title: buttonTitle,
+                    systemImage: buttonIcon,
+                    action: onContinue
+                )
+                .padding(.horizontal, 26)
+                .padding(.bottom, 40)
+                .opacity(revealCount > 2 ? 1 : 0)
+                .offset(y: revealCount > 2 ? 0 : 20)
+            }
         }
         .task(id: stepKey) {
             revealCount = 0
@@ -1156,7 +1194,6 @@ private struct OnboardingMessageScreen: View {
 
 private struct OnboardingNameScreen: View {
     let stepKey: Int
-    let palette: AppThemePalette
     @Binding var name: String
     let onContinue: () -> Void
 
@@ -1164,52 +1201,62 @@ private struct OnboardingNameScreen: View {
     @State private var showContent = false
 
     var body: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: 0) {
             Spacer()
 
-            VStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 16) {
                 Text("Let's make this journey more personal")
-                    .font(.system(.largeTitle, design: .serif, weight: .semibold))
-                    .foregroundStyle(palette.primaryText)
+                    .font(OnboardingTokens.display(size: 40))
+                    .tracking(-0.8)
+                    .foregroundStyle(OnboardingTokens.ink)
 
                 Text("What should we call you?")
-                    .font(.title3.weight(.medium))
-                    .foregroundStyle(palette.secondaryText)
+                    .font(.system(size: 18, weight: .regular))
+                    .foregroundStyle(OnboardingTokens.sub)
+                    .lineSpacing(4)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .opacity(showContent ? 1 : 0)
             .offset(y: showContent ? 0 : 20)
 
             VStack(spacing: 16) {
-                TextField("", text: $name, prompt: Text("Your name").foregroundStyle(palette.secondaryText.opacity(0.85)))
-                    .font(.body)
-                    .foregroundStyle(palette.primaryText)
-                    .tint(palette.accent)
+                TextField("", text: $name, prompt: Text("Your name").foregroundStyle(OnboardingTokens.subFaint))
+                    .font(.system(size: 19, weight: .regular))
+                    .foregroundStyle(OnboardingTokens.ink)
+                    .tint(OnboardingTokens.accent)
                     .padding(.horizontal, 20)
-                    .frame(height: 58)
-                    .background(palette.card)
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .frame(height: 64)
+                    .background(OnboardingTokens.cardBg)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .stroke(isFocused ? palette.accent : palette.border.opacity(0.7), lineWidth: 1.2)
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .stroke(isFocused ? OnboardingTokens.accent : OnboardingTokens.ink.opacity(0.06), lineWidth: 1.5)
                     )
-                    .shadow(color: palette.shadow.opacity(0.55), radius: 14, x: 0, y: 8)
+                    .shadow(color: isFocused ? OnboardingTokens.accentRing : .clear, radius: 0, x: 0, y: 0)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .stroke(isFocused ? OnboardingTokens.accentRing : .clear, lineWidth: 4)
+                            .padding(-4)
+                    )
                     .focused($isFocused)
                     .autocorrectionDisabled()
-
-                OnboardingPrimaryButton(
-                    title: "Continue",
-                    systemImage: nil,
-                    palette: palette,
-                    isDisabled: trimmedName.isEmpty,
-                    action: onContinue
-                )
             }
+            .padding(.top, 30)
             .opacity(showContent ? 1 : 0)
             .offset(y: showContent ? 0 : 28)
 
             Spacer()
+
+            OnboardingPrimaryButton(
+                title: "Continue",
+                systemImage: nil,
+                isDisabled: trimmedName.isEmpty,
+                action: onContinue
+            )
+            .opacity(showContent ? 1 : 0)
+            .padding(.bottom, 40)
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, 26)
         .task(id: stepKey) {
             showContent = false
             withAnimation(.easeOut(duration: 0.42)) {
@@ -1227,7 +1274,6 @@ private struct OnboardingNameScreen: View {
 
 private struct OnboardingLoadingScreen: View {
     let stepKey: Int
-    let palette: AppThemePalette
     let items: [String]
     let onFinished: () -> Void
 
@@ -1238,55 +1284,69 @@ private struct OnboardingLoadingScreen: View {
         VStack(spacing: 24) {
             Spacer(minLength: 24)
 
-            VStack(spacing: 10) {
-                Text("Almost there")
-                    .font(.caption.weight(.semibold))
-                    .textCase(.uppercase)
-                    .tracking(1.6)
-                    .foregroundStyle(palette.secondaryText)
+            VStack(spacing: 12) {
+                Text("ALMOST THERE")
+                    .font(.system(size: 12.5, weight: .medium))
+                    .tracking(2.2)
+                    .foregroundStyle(OnboardingTokens.accentDeep)
 
-                Text("Building your personal journey...")
-                    .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                Text("Building your personal journey…")
+                    .font(OnboardingTokens.display(size: 36))
+                    .tracking(-0.7)
                     .multilineTextAlignment(.center)
-                    .foregroundStyle(palette.primaryText)
+                    .foregroundStyle(OnboardingTokens.ink)
             }
             .opacity(showTitle ? 1 : 0)
             .offset(y: showTitle ? 0 : 20)
 
-            VStack(spacing: 14) {
+            VStack(spacing: 11) {
                 ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                     HStack(spacing: 14) {
-                        Circle()
-                            .fill(index < completedCount ? palette.headerAccent : palette.card)
-                            .frame(width: 28, height: 28)
-                            .overlay {
-                                Image(systemName: index < completedCount ? "checkmark" : "circle.dashed")
-                                    .font(.system(size: 12, weight: .bold))
-                                    .foregroundStyle(index < completedCount ? .white : palette.secondaryText)
+                        ZStack {
+                            if index < completedCount {
+                                Circle()
+                                    .fill(
+                                        LinearGradient(
+                                            colors: [OnboardingTokens.accent, OnboardingTokens.accentDeep],
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        )
+                                    )
+                                    .frame(width: 28, height: 28)
+
+                                Image(systemName: "checkmark")
+                                    .font(.system(size: 13, weight: .bold))
+                                    .foregroundStyle(.white)
+                            } else {
+                                Circle()
+                                    .stroke(OnboardingTokens.accent, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
+                                    .frame(width: 28, height: 28)
                             }
+                        }
 
                         Text(item)
-                            .font(.headline)
-                            .foregroundStyle(palette.primaryText)
+                            .font(.system(size: 15.5, weight: .medium))
+                            .foregroundStyle(index < completedCount ? OnboardingTokens.ink : OnboardingTokens.inkSoft)
 
                         Spacer()
                     }
-                    .padding(18)
-                    .background(palette.card)
-                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 15)
+                    .background(index < completedCount ? OnboardingTokens.cardBg : Color.white.opacity(0.5))
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .stroke(index < completedCount ? palette.headerAccent.opacity(0.55) : palette.border.opacity(0.6), lineWidth: 1)
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .stroke(OnboardingTokens.cardBorder, lineWidth: 1)
                     )
-                    .shadow(color: palette.shadow.opacity(0.45), radius: 12, x: 0, y: 6)
-                    .opacity(showTitle ? 1 : 0)
+                    .opacity(index < completedCount ? 1 : 0.8)
                 }
             }
             .padding(.top, 8)
+            .opacity(showTitle ? 1 : 0)
 
             Spacer(minLength: 30)
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, 26)
         .task(id: stepKey) {
             completedCount = 0
             showTitle = false
@@ -1307,69 +1367,80 @@ private struct OnboardingLoadingScreen: View {
 
 private struct OnboardingCelebrationScreen: View {
     let stepKey: Int
-    let palette: AppThemePalette
     let onContinue: () -> Void
 
     @State private var revealCount = 0
 
     var body: some View {
-        VStack(spacing: 22) {
+        VStack(spacing: 0) {
             Spacer()
 
             ZStack {
                 Circle()
-                    .fill(palette.headerAccent)
+                    .fill(OnboardingTokens.accentSoft)
                     .frame(width: 112, height: 112)
-                    .shadow(color: palette.shadow.opacity(0.5), radius: 18, x: 0, y: 10)
+                    .overlay(
+                        Circle().stroke(OnboardingTokens.accent, lineWidth: 2)
+                    )
 
                 Image(systemName: "checkmark")
                     .font(.system(size: 42, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(OnboardingTokens.accentDeep)
             }
             .scaleEffect(revealCount > 0 ? 1 : 0.8)
             .opacity(revealCount > 0 ? 1 : 0)
 
             VStack(spacing: 8) {
                 Text("You didn't just read today.")
-                    .font(.title2.weight(.medium))
-                    .foregroundStyle(palette.secondaryText)
+                    .font(.system(size: 17, weight: .regular))
+                    .foregroundStyle(OnboardingTokens.sub)
 
                 Text("You lived it.")
-                    .font(.system(.largeTitle, design: .serif, weight: .semibold))
-                    .foregroundStyle(palette.primaryText)
+                    .font(OnboardingTokens.display(size: 38))
+                    .tracking(-0.8)
+                    .foregroundStyle(OnboardingTokens.ink)
             }
+            .padding(.top, 22)
             .opacity(revealCount > 0 ? 1 : 0)
 
-            CardContainer(palette: palette) {
-                VStack(spacing: 8) {
-                    Text("Congratulations!! — Streak Started: Day 1")
-                        .font(.title2.weight(.semibold))
-                        .multilineTextAlignment(.center)
-                        .foregroundStyle(palette.primaryText)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
+            VStack(spacing: 8) {
+                Text("Congratulations!! — Streak Started: Day 1")
+                    .font(OnboardingTokens.serifRegular(size: 20))
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(OnboardingTokens.ink)
             }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 22)
+            .padding(.horizontal, 26)
+            .background(OnboardingTokens.cardBg)
+            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    .stroke(OnboardingTokens.cardBorder, lineWidth: 1)
+            )
+            .shadow(color: OnboardingTokens.cardShadow1, radius: 1, x: 0, y: 1)
+            .shadow(color: OnboardingTokens.cardShadow2, radius: 20, x: 0, y: 9)
+            .padding(.top, 22)
             .opacity(revealCount > 1 ? 1 : 0)
 
             Text("Tomorrow,\nyou'll be one step further.")
-                .font(.system(.body, design: .serif, weight: .regular))
-                .italic()
+                .font(OnboardingTokens.serifItalic(size: 18))
                 .multilineTextAlignment(.center)
-                .foregroundStyle(palette.secondaryText)
+                .foregroundStyle(OnboardingTokens.sub)
+                .padding(.top, 18)
                 .opacity(revealCount > 1 ? 1 : 0)
+
+            Spacer()
 
             OnboardingPrimaryButton(
                 title: "Continue",
                 systemImage: nil,
-                palette: palette,
                 action: onContinue
             )
+            .padding(.bottom, 40)
             .opacity(revealCount > 2 ? 1 : 0)
-
-            Spacer()
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, 26)
         .task(id: stepKey) {
             revealCount = 0
             withAnimation(.spring(response: 0.42, dampingFraction: 0.74)) {
@@ -1389,54 +1460,90 @@ private struct OnboardingCelebrationScreen: View {
 
 private struct OnboardingSplashScreen: View {
     let stepKey: Int
-    let palette: AppThemePalette
     let onFinished: () -> Void
 
     @State private var showContent = false
 
     var body: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: 0) {
             Spacer()
 
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(palette.headerAccent)
-                .frame(width: 98, height: 98)
-                .overlay {
-                    Image(systemName: "sparkles")
-                        .font(.system(size: 44, weight: .semibold))
-                        .foregroundStyle(.white)
+            VStack(spacing: 0) {
+                ZStack {
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                colors: [OnboardingTokens.motifStart, OnboardingTokens.motifMid, OnboardingTokens.motifEnd],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 168, height: 168)
+                        .shadow(color: OnboardingTokens.accentDeep.opacity(0.5), radius: 30, x: 0, y: 12)
+
+                    Circle()
+                        .stroke(OnboardingTokens.accentRing, lineWidth: 1)
+                        .frame(width: 212, height: 212)
+
+                    Circle()
+                        .stroke(OnboardingTokens.accentRing.opacity(0.6), lineWidth: 1)
+                        .frame(width: 256, height: 256)
                 }
-                .shadow(color: palette.shadow.opacity(0.45), radius: 20, x: 0, y: 10)
                 .scaleEffect(showContent ? 1 : 0.78)
                 .opacity(showContent ? 1 : 0)
 
-            VStack(spacing: 8) {
-                Text("Live the Word")
-                    .font(.system(size: 42, weight: .regular, design: .serif))
-                    .foregroundStyle(palette.primaryText)
+                VStack(spacing: 14) {
+                    Text("WELCOME TO")
+                        .font(.system(size: 12.5, weight: .medium))
+                        .tracking(2.8)
+                        .foregroundStyle(OnboardingTokens.sub)
 
-                Text("Every good deed is a step closer to God.")
-                    .font(.system(.title3, design: .serif, weight: .regular))
-                    .italic()
-                    .foregroundStyle(palette.secondaryText)
+                    Text("Live\nthe Word")
+                        .font(OnboardingTokens.display(size: 46))
+                        .tracking(-0.9)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(OnboardingTokens.ink)
+                        .lineSpacing(-4)
 
-                Text("By Christians, for Christians")
-                    .font(.headline)
-                    .foregroundStyle(palette.secondaryText.opacity(0.85))
+                    Text("Scripture you don't just read — but live, one small step a day.")
+                        .font(OnboardingTokens.serifItalic(size: 19))
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(OnboardingTokens.inkSoft)
+                        .frame(maxWidth: 260)
+                        .lineSpacing(4)
+                }
+                .padding(.top, 46)
+                .opacity(showContent ? 1 : 0)
+                .offset(y: showContent ? 0 : 16)
             }
-            .opacity(showContent ? 1 : 0)
-            .offset(y: showContent ? 0 : 16)
 
             Spacer()
+
+            VStack(spacing: 6) {
+                OnboardingPrimaryButton(
+                    title: "Begin",
+                    systemImage: "arrow.right",
+                    action: onFinished
+                )
+
+                Button(action: {}) {
+                    Text("I already have an account")
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(OnboardingTokens.accentDeep)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 46)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.bottom, 40)
+            .opacity(showContent ? 1 : 0)
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, 26)
         .task(id: stepKey) {
             showContent = false
             withAnimation(.spring(response: 0.55, dampingFraction: 0.82)) {
                 showContent = true
             }
-            try? await Task.sleep(for: .seconds(2))
-            onFinished()
         }
     }
 }
@@ -1445,7 +1552,6 @@ private struct OnboardingAuthScreen: View {
     @EnvironmentObject private var appState: AppState
 
     let stepKey: Int
-    let palette: AppThemePalette
     let onContinue: () -> Void
 
     @State private var showContent = false
@@ -1455,50 +1561,46 @@ private struct OnboardingAuthScreen: View {
             VStack(spacing: 24) {
                 Spacer(minLength: 12)
 
-                VStack(spacing: 10) {
+                VStack(spacing: 12) {
                     Text("Save my journey")
-                        .font(.system(.largeTitle, design: .serif, weight: .semibold))
-                        .foregroundStyle(palette.primaryText)
+                        .font(OnboardingTokens.display(size: 40))
+                        .tracking(-0.8)
+                        .foregroundStyle(OnboardingTokens.ink)
                         .multilineTextAlignment(.center)
 
                     if appState.isSupabaseSessionActive {
                         Text("You’re signed in. Your progress will be saved to this account when you finish onboarding.")
-                            .font(.title3.weight(.medium))
-                            .foregroundStyle(palette.secondaryText)
+                            .font(.system(size: 15.5, weight: .regular))
+                            .foregroundStyle(OnboardingTokens.sub)
                             .multilineTextAlignment(.center)
+                            .lineSpacing(3)
                     } else {
-                        Text("Create an account to save your journey. Pick a username or use your email along with a password.")
-                            .font(.subheadline)
-                            .foregroundStyle(palette.secondaryText)
+                        Text("Keep your streak and progress safe across devices.")
+                            .font(.system(size: 15.5, weight: .regular))
+                            .foregroundStyle(OnboardingTokens.sub)
                             .multilineTextAlignment(.center)
+                            .lineSpacing(3)
+                            .frame(maxWidth: 300)
                     }
                 }
                 .opacity(showContent ? 1 : 0)
 
                 if appState.isSupabaseSessionActive {
-                    Button {
-                        onContinue()
-                    } label: {
-                        Text("Continue")
-                            .font(.headline)
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 16)
-                            .background(palette.headerAccent)
-                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            .buttonLabelHitRoundRect(cornerRadius: 16)
-                    }
-                    .buttonStyle(.plain)
+                    OnboardingPrimaryButton(
+                        title: "Continue",
+                        systemImage: nil,
+                        action: onContinue
+                    )
                     .opacity(showContent ? 1 : 0)
                     .padding(.top, 8)
                 } else {
-                    EmailPasswordAuthForm(appState: appState, palette: palette, onSuccess: onContinue, signUpOnly: true)
+                    EmailPasswordAuthForm(appState: appState, onSuccess: onContinue, signUpOnly: true)
                         .opacity(showContent ? 1 : 0)
                 }
 
                 Spacer(minLength: 24)
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 26)
             .padding(.bottom, 32)
         }
         .task(id: stepKey) {
@@ -1519,14 +1621,15 @@ private struct OnboardingHeroCard<Content: View>: View {
             content
         }
         .frame(maxWidth: .infinity)
-        .padding(24)
-        .background(.white.opacity(0.88))
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .padding(26)
+        .background(OnboardingTokens.cardBg)
+        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .stroke(Color.white.opacity(0.55), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .stroke(OnboardingTokens.cardBorder, lineWidth: 1)
         )
-        .shadow(color: .black.opacity(0.08), radius: 18, x: 0, y: 12)
+        .shadow(color: OnboardingTokens.cardShadow1, radius: 1, x: 0, y: 1)
+        .shadow(color: OnboardingTokens.cardShadow2, radius: 20, x: 0, y: 9)
     }
 }
 
@@ -1535,59 +1638,71 @@ private struct OnboardingTaskPreviewCard: View {
     let reference: String
     let bulletTitle: String
     let bullets: [String]
-    let palette: AppThemePalette
 
     var body: some View {
-        CardContainer(palette: palette) {
-            VStack(alignment: .leading, spacing: 18) {
-                OnboardingQuoteCard(
-                    quote: verse,
-                    reference: reference,
-                    palette: palette
-                )
+        VStack(alignment: .leading, spacing: 18) {
+            OnboardingQuoteCard(
+                quote: verse,
+                reference: reference,
 
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(bulletTitle.uppercased())
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(palette.secondaryText)
+            )
 
-                    ForEach(bullets, id: \.self) { bullet in
-                        Text("• \(bullet)")
-                            .font(.title3.weight(.medium))
-                            .foregroundStyle(palette.primaryText)
+            VStack(alignment: .leading, spacing: 10) {
+                Text(bulletTitle.uppercased())
+                    .font(.system(size: 12, weight: .medium))
+                    .tracking(0.5)
+                    .foregroundStyle(OnboardingTokens.sub)
+
+                ForEach(bullets, id: \.self) { bullet in
+                    HStack(spacing: 12) {
+                        Circle()
+                            .fill(OnboardingTokens.accent)
+                            .frame(width: 8, height: 8)
+                        Text(bullet)
+                            .font(.system(size: 16.5, weight: .medium))
+                            .foregroundStyle(OnboardingTokens.ink)
                     }
                 }
             }
         }
+        .padding(26)
+        .background(OnboardingTokens.cardBg)
+        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .stroke(OnboardingTokens.cardBorder, lineWidth: 1)
+        )
+        .shadow(color: OnboardingTokens.cardShadow1, radius: 1, x: 0, y: 1)
+        .shadow(color: OnboardingTokens.cardShadow2, radius: 20, x: 0, y: 9)
     }
 }
 
 private struct OnboardingQuoteCard: View {
     let quote: String
     let reference: String?
-    let palette: AppThemePalette
 
     var body: some View {
         VStack(spacing: 12) {
             Text(quote)
-                .font(.system(.title3, design: .serif, weight: .regular))
-                .italic()
+                .font(OnboardingTokens.serifItalic(size: 19))
                 .multilineTextAlignment(.center)
-                .foregroundStyle(palette.primaryText)
+                .foregroundStyle(OnboardingTokens.inkSoft)
+                .lineSpacing(4)
 
             if let reference {
                 Text("— \(reference)")
-                    .font(.headline)
-                    .foregroundStyle(palette.secondaryText)
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(OnboardingTokens.accentDeep)
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(20)
-        .background(palette.card.opacity(0.82))
+        .padding(.horizontal, 22)
+        .padding(.vertical, 20)
+        .background(Color.white.opacity(0.45))
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(palette.border.opacity(0.72), lineWidth: 1)
+                .stroke(OnboardingTokens.accentRing, lineWidth: 1)
         )
     }
 }
@@ -1595,85 +1710,150 @@ private struct OnboardingQuoteCard: View {
 private struct OnboardingInfoListCard: View {
     let title: String?
     let items: [String]
-    let palette: AppThemePalette
     var symbols: [String] = []
 
     var body: some View {
-        CardContainer(palette: palette) {
-            VStack(alignment: .leading, spacing: 16) {
-                if let title {
-                    Text(title)
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(palette.secondaryText)
-                }
+        VStack(alignment: .leading, spacing: 16) {
+            if let title {
+                Text(title)
+                    .font(.system(size: 13, weight: .medium))
+                    .tracking(0.5)
+                    .foregroundStyle(OnboardingTokens.sub)
+            }
 
-                ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                    HStack(spacing: 12) {
-                        if symbols.indices.contains(index) {
-                            Image(systemName: symbols[index])
-                                .frame(width: 24)
-                                .foregroundStyle(palette.accent)
-                        } else {
-                            Circle()
-                                .fill(palette.border)
-                                .frame(width: 7, height: 7)
-                        }
-
-                        Text(item)
-                            .font(.title3.weight(.medium))
-                            .foregroundStyle(palette.primaryText)
+            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                HStack(spacing: 14) {
+                    if symbols.indices.contains(index) {
+                        OnboardingIconTile(symbol: symbols[index], size: 42, glyphSize: 21)
+                    } else {
+                        Circle()
+                            .fill(OnboardingTokens.accent)
+                            .frame(width: 8, height: 8)
                     }
+
+                    Text(item)
+                        .font(.system(size: 16.5, weight: .medium))
+                        .foregroundStyle(OnboardingTokens.ink)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(22)
+        .background(OnboardingTokens.cardBg)
+        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .stroke(OnboardingTokens.cardBorder, lineWidth: 1)
+        )
+        .shadow(color: OnboardingTokens.cardShadow1, radius: 1, x: 0, y: 1)
+        .shadow(color: OnboardingTokens.cardShadow2, radius: 20, x: 0, y: 9)
+    }
+}
+
+/// Rounded-square icon tile for feature rows (accentSoft bg + accentDeep icon).
+private struct OnboardingIconTile: View {
+    let symbol: String
+    var size: CGFloat = 44
+    var glyphSize: CGFloat = 22
+    var useSoftBg: Bool = true
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: size * 0.31, style: .continuous)
+            .fill(useSoftBg ? OnboardingTokens.accentSoft : Color.clear)
+            .overlay(
+                Group {
+                    if !useSoftBg {
+                        LinearGradient(
+                            colors: [OnboardingTokens.accent, OnboardingTokens.accentDeep],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                        .clipShape(RoundedRectangle(cornerRadius: size * 0.31, style: .continuous))
+                    }
+                }
+            )
+            .frame(width: size, height: size)
+            .overlay {
+                Image(systemName: symbol)
+                    .font(.system(size: glyphSize, weight: .medium))
+                    .foregroundStyle(useSoftBg ? OnboardingTokens.accentDeep : .white)
+            }
     }
 }
 
 private struct OnboardingIconMoment: View {
     let symbol: String
-    let palette: AppThemePalette
+    var size: CGFloat = 68
+    var glyphSize: CGFloat = 34
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 24, style: .continuous)
-            .fill(palette.headerAccent)
-            .frame(width: 96, height: 96)
-            .overlay {
-                Image(systemName: symbol)
-                    .font(.system(size: 40, weight: .semibold))
-                    .foregroundStyle(.white)
-            }
-            .shadow(color: palette.shadow.opacity(0.45), radius: 18, x: 0, y: 10)
+        ZStack {
+            RoundedRectangle(cornerRadius: size * 0.31, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [OnboardingTokens.accent, OnboardingTokens.accentDeep],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .frame(width: size, height: size)
+                .overlay {
+                    Image(systemName: symbol)
+                        .font(.system(size: glyphSize, weight: .medium))
+                        .foregroundStyle(.white)
+                }
+                .shadow(color: OnboardingTokens.accentDeep.opacity(0.4), radius: 15, x: 0, y: 8)
+        }
     }
 }
 
 private struct OnboardingOptionButton: View {
     let title: String
     let isSelected: Bool
-    let palette: AppThemePalette
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack {
                 Text(title)
-                    .font(.title3.weight(.medium))
-                    .foregroundStyle(palette.primaryText)
+                    .font(.system(size: 17, weight: isSelected ? .medium : .regular))
+                    .foregroundStyle(OnboardingTokens.ink)
                 Spacer()
-                if isSelected {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(palette.accent)
-                }
+                Circle()
+                    .fill(isSelected ? OnboardingTokens.accent : Color.clear)
+                    .frame(width: 22, height: 22)
+                    .overlay(
+                        Circle()
+                            .stroke(
+                                isSelected ? OnboardingTokens.accent : OnboardingTokens.ink.opacity(0.18),
+                                lineWidth: 1.5
+                            )
+                    )
+                    .overlay {
+                        if isSelected {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundStyle(.white)
+                        }
+                    }
             }
             .padding(.horizontal, 20)
-            .frame(height: 58)
-            .background(isSelected ? palette.canvas.opacity(0.85) : palette.card)
+            .padding(.vertical, 18)
+            .background(isSelected ? OnboardingTokens.accentSoft : OnboardingTokens.cardBg)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(isSelected ? palette.accent.opacity(0.72) : palette.border.opacity(0.74), lineWidth: 1.2)
+                    .stroke(
+                        isSelected ? OnboardingTokens.accent : OnboardingTokens.ink.opacity(0.06),
+                        lineWidth: 1.5
+                    )
             )
-            .shadow(color: palette.shadow.opacity(isSelected ? 0.38 : 0.18), radius: isSelected ? 16 : 10, x: 0, y: 8)
+            .shadow(
+                color: isSelected ? OnboardingTokens.accentDeep.opacity(0.18) : OnboardingTokens.cardShadow1,
+                radius: isSelected ? 9 : 1,
+                x: 0,
+                y: isSelected ? 4 : 1
+            )
             .buttonLabelHitRoundRect(cornerRadius: 18)
         }
         .buttonStyle(.plain)
@@ -1683,35 +1863,46 @@ private struct OnboardingOptionButton: View {
 private struct OnboardingPrimaryButton: View {
     let title: String
     let systemImage: String?
-    let palette: AppThemePalette
     var isDisabled = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 10) {
+            HStack(spacing: 9) {
                 if let systemImage {
                     Image(systemName: systemImage)
-                        .font(.headline)
+                        .font(.system(size: 17, weight: .medium))
                 }
                 Text(title)
-                    .font(.title3.weight(.semibold))
+                    .font(.system(size: 17, weight: .medium))
             }
-            .foregroundStyle(.white.opacity(isDisabled ? 0.8 : 1))
+            .foregroundStyle(isDisabled ? OnboardingTokens.sub : .white)
             .frame(maxWidth: .infinity)
-            .frame(height: 60)
+            .frame(height: 58)
             .background(
-                LinearGradient(
-                    colors: isDisabled
-                        ? [palette.headerAccent.opacity(0.55), palette.headerAccent.opacity(0.45)]
-                        : [palette.headerAccent, palette.accent],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
+                Group {
+                    if isDisabled {
+                        OnboardingTokens.trackBg
+                    } else {
+                        LinearGradient(
+                            colors: [OnboardingTokens.accent, OnboardingTokens.accentDeep],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    }
+                }
             )
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .buttonLabelHitRoundRect(cornerRadius: 20)
-            .shadow(color: palette.shadow.opacity(isDisabled ? 0.12 : 0.34), radius: 18, x: 0, y: 10)
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .stroke(Color.white.opacity(isDisabled ? 0 : 0.25), lineWidth: 1)
+                    .blendMode(.plusLighter)
+            )
+            .shadow(
+                color: isDisabled ? .clear : OnboardingTokens.accentDeep.opacity(0.45),
+                radius: 11, x: 0, y: 5
+            )
+            .buttonLabelHitRoundRect(cornerRadius: 18)
         }
         .disabled(isDisabled)
         .buttonStyle(.plain)

@@ -3,8 +3,6 @@ import Foundation
 final class UserDefaultsPersistence: AppPersistence {
     private enum Key {
         static let completedIDs = "completedRecordIDs"
-        static let selectedTheme = "selectedTheme"
-        static let selectedBackground = "selectedBackground"
         static let selectedHomeWallpaper = "selectedHomeWallpaper"
         static let widgetsEnabled = "widgetsEnabled"
         static let hasCompletedOnboarding = "hasCompletedOnboarding"
@@ -30,33 +28,6 @@ final class UserDefaultsPersistence: AppPersistence {
         defaults.set(ids.map(\.uuidString), forKey: Key.completedIDs)
     }
 
-    func selectedTheme() -> AppTheme {
-        guard
-            let rawValue = defaults.string(forKey: Key.selectedTheme),
-            let theme = AppTheme(rawValue: rawValue)
-        else {
-            return .oliveMist
-        }
-        return theme
-    }
-
-    func setSelectedTheme(_ theme: AppTheme) {
-        defaults.set(theme.rawValue, forKey: Key.selectedTheme)
-    }
-
-    func selectedBackground() -> AppBackground {
-        guard
-            let rawValue = defaults.string(forKey: Key.selectedBackground),
-            let background = AppBackground(rawValue: rawValue)
-        else {
-            return .plain
-        }
-        return background
-    }
-
-    func setSelectedBackground(_ background: AppBackground) {
-        defaults.set(background.rawValue, forKey: Key.selectedBackground)
-    }
 
     func selectedHomeWallpaper() -> HomeWallpaper {
         guard

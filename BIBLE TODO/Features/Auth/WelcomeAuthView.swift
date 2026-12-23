@@ -6,19 +6,19 @@ struct WelcomeAuthView: View {
 
     var body: some View {
         ZStack {
-            AppBackgroundView(background: .plain)
+            AppBackgroundView()
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Text("Bible Life")
-                        .font(.system(.largeTitle, design: .serif, weight: .regular))
-                        .foregroundStyle(appState.palette.primaryText)
+                        .font(AppDesignTokens.display(size: 32))
+                        .foregroundStyle(AppDesignTokens.ink)
 
                     Text("Sign in with your username and password to continue your journey.")
                         .font(.subheadline)
-                        .foregroundStyle(appState.palette.secondaryText)
+                        .foregroundStyle(AppDesignTokens.sub)
 
-                    EmailPasswordAuthForm(appState: appState, palette: appState.palette, onSuccess: nil, signInOnly: true)
+                    EmailPasswordAuthForm(appState: appState, onSuccess: nil, signInOnly: true)
 
                     createAccountSection
                 }
@@ -32,13 +32,13 @@ struct WelcomeAuthView: View {
         VStack(spacing: 12) {
             HStack {
                 Rectangle()
-                    .fill(appState.palette.border.opacity(0.5))
+                    .fill(AppDesignTokens.hairline)
                     .frame(height: 1)
                 Text("New here?")
                     .font(.footnote.weight(.medium))
-                    .foregroundStyle(appState.palette.secondaryText)
+                    .foregroundStyle(AppDesignTokens.sub)
                 Rectangle()
-                    .fill(appState.palette.border.opacity(0.5))
+                    .fill(AppDesignTokens.hairline)
                     .frame(height: 1)
             }
 
@@ -47,14 +47,14 @@ struct WelcomeAuthView: View {
             } label: {
                 Text("Create Account")
                     .font(.headline)
-                    .foregroundStyle(appState.palette.primaryText)
+                    .foregroundStyle(AppDesignTokens.ink)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
-                    .background(appState.palette.card)
+                    .background(AppDesignTokens.cardBg)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .stroke(appState.palette.border.opacity(0.7), lineWidth: 1.2)
+                            .stroke(AppDesignTokens.hairline, lineWidth: 1.2)
                     )
                     .buttonLabelHitRoundRect(cornerRadius: 16)
             }

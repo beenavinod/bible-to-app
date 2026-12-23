@@ -1,6 +1,20 @@
 import Combine
 import SwiftUI
 
+/// Compatibility shim so sub-views in this file can still reference `palette.accent` etc.
+/// Maps old AppThemePalette properties to AppDesignTokens.
+private struct WidgetGuidePalette {
+    var canvas: Color { AppDesignTokens.bgCenter }
+    var card: Color { AppDesignTokens.cardBg }
+    var headerAccent: Color { AppDesignTokens.accent }
+    var primaryText: Color { AppDesignTokens.ink }
+    var secondaryText: Color { AppDesignTokens.sub }
+    var border: Color { AppDesignTokens.hairline }
+    var accent: Color { AppDesignTokens.accent }
+}
+
+private let palette = WidgetGuidePalette()
+
 private enum WidgetSetupPlacement {
     case homeScreen
     case lockScreen
@@ -19,7 +33,6 @@ private struct GuideStep: Identifiable {
 /// Full-screen animated walkthrough for adding Bible Life widgets on iPhone (SwiftUI “video”).
 struct WidgetSetupGuideView: View {
     let widget: WidgetInfo
-    let palette: AppThemePalette
     let onDismiss: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -92,7 +105,6 @@ struct WidgetSetupGuideView: View {
                     placement: placement,
                     stepIndex: pageIndex,
                     widgetId: widget.id,
-                    palette: palette,
                     reduceMotion: reduceMotion
                 )
                 .frame(width: w)
@@ -200,7 +212,6 @@ private struct FakeIPhoneFrame: View {
     let placement: WidgetSetupPlacement
     let stepIndex: Int
     let widgetId: String
-    let palette: AppThemePalette
     let reduceMotion: Bool
 
     var body: some View {
@@ -270,9 +281,9 @@ private struct FakeIPhoneFrame: View {
     private var stageContent: some View {
         switch placement {
         case .homeScreen:
-            HomeScreenGuideDemo(step: stepIndex, widgetId: widgetId, palette: palette, reduceMotion: reduceMotion)
+            HomeScreenGuideDemo(step: stepIndex, widgetId: widgetId, reduceMotion: reduceMotion)
         case .lockScreen:
-            LockScreenGuideDemo(step: stepIndex, palette: palette, reduceMotion: reduceMotion)
+            LockScreenGuideDemo(step: stepIndex, reduceMotion: reduceMotion)
         }
     }
 }
@@ -280,7 +291,6 @@ private struct FakeIPhoneFrame: View {
 // MARK: - Bible Life branding (mini)
 
 private struct BibleLifeAppIcon: View {
-    let palette: AppThemePalette
     var size: CGFloat = 52
 
     var body: some View {
@@ -310,7 +320,6 @@ private struct BibleLifeAppIcon: View {
 // MARK: - Mini widget previews (match shipping widgets)
 
 private struct GuideStreakWidgetCard: View {
-    let palette: AppThemePalette
     var compact: Bool = false
 
     var body: some View {
@@ -354,7 +363,6 @@ private struct GuideStreakWidgetCard: View {
 }
 
 private struct GuideVerseTaskWidgetCard: View {
-    let palette: AppThemePalette
     var compact: Bool = false
 
     var body: some View {
@@ -414,7 +422,6 @@ private struct GuideVerseTaskWidgetCard: View {
 }
 
 private struct GuideLockBadgeAccessory: View {
-    let palette: AppThemePalette
 
     var body: some View {
         ZStack {
@@ -455,7 +462,6 @@ private struct GuideLockBadgeAccessory: View {
 private struct HomeScreenGuideDemo: View {
     let step: Int
     let widgetId: String
-    let palette: AppThemePalette
     let reduceMotion: Bool
 
     @State private var pulse = false
@@ -515,7 +521,7 @@ private struct HomeScreenGuideDemo: View {
             ForEach(0 ..< 12, id: \.self) { i in
                 if i == 0 {
                     VStack(spacing: 3) {
-                        BibleLifeAppIcon(palette: palette, size: 40)
+                        BibleLifeAppIcon(size: 40)
                         Text("Bible Life")
                             .font(.system(size: 8, weight: .medium))
                             .foregroundStyle(palette.primaryText.opacity(0.85))
@@ -644,7 +650,7 @@ private struct HomeScreenGuideDemo: View {
     private func galleryRow(title: String, systemImage: String?, highlight: Bool) -> some View {
         HStack(spacing: 12) {
             if title == "Bible Life" {
-                BibleLifeAppIcon(palette: palette, size: 40)
+                BibleLifeAppIcon(size: 40)
             } else if let systemImage {
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
                     .fill(Color.blue.opacity(0.15))
@@ -679,21 +685,21 @@ private struct HomeScreenGuideDemo: View {
             HStack(spacing: 10) {
                 switch widgetId {
                 case "StreakWidget":
-                    GuideStreakWidgetCard(palette: palette, compact: true)
+                    GuideStreakWidgetCard(compact: true)
                         .frame(width: 118, height: 76)
                         .overlay(selectionRing(on: true))
-                    GuideStreakWidgetCard(palette: palette, compact: false)
+                    GuideStreakWidgetCard(compact: false)
                         .frame(width: 150, height: 100)
                         .overlay(selectionRing(on: false))
                 case "VerseTaskWidget":
-                    GuideVerseTaskWidgetCard(palette: palette, compact: true)
+                    GuideVerseTaskWidgetCard(compact: true)
                         .frame(width: 110, height: 80)
                         .overlay(selectionRing(on: true))
-                    GuideVerseTaskWidgetCard(palette: palette, compact: false)
+                    GuideVerseTaskWidgetCard(compact: false)
                         .frame(width: 158, height: 102)
                         .overlay(selectionRing(on: false))
                 default:
-                    GuideStreakWidgetCard(palette: palette, compact: true)
+                    GuideStreakWidgetCard(compact: true)
                         .frame(width: 118, height: 76)
                 }
             }
@@ -713,9 +719,9 @@ private struct HomeScreenGuideDemo: View {
             Group {
                 switch widgetId {
                 case "VerseTaskWidget":
-                    GuideVerseTaskWidgetCard(palette: palette, compact: false)
+                    GuideVerseTaskWidgetCard(compact: false)
                 default:
-                    GuideStreakWidgetCard(palette: palette, compact: false)
+                    GuideStreakWidgetCard(compact: false)
                 }
             }
             .frame(width: cardWidth, height: 108)
@@ -814,7 +820,6 @@ private struct HomeJiggleModifier: ViewModifier {
 
 private struct LockScreenGuideDemo: View {
     let step: Int
-    let palette: AppThemePalette
     let reduceMotion: Bool
 
     @State private var slotGlow = false
@@ -926,7 +931,7 @@ private struct LockScreenGuideDemo: View {
 
     private func stripBibleLifeChip(highlight: Bool) -> some View {
         HStack(spacing: 6) {
-            BibleLifeAppIcon(palette: palette, size: 32)
+            BibleLifeAppIcon(size: 32)
             Text("Bible Life")
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(.white)
@@ -950,11 +955,11 @@ private struct LockScreenGuideDemo: View {
                 if step == 6, !reduceMotion {
                     TimelineView(.animation(minimumInterval: 1 / 24, paused: false)) { ctx in
                         let t = ctx.date.timeIntervalSinceReferenceDate
-                        GuideLockBadgeAccessory(palette: palette)
+                        GuideLockBadgeAccessory()
                             .offset(x: sin(t * 2.2) * 12)
                     }
                 } else {
-                    GuideLockBadgeAccessory(palette: palette)
+                    GuideLockBadgeAccessory()
                 }
             }
             stripOrb(system: "camera.fill")
